@@ -1,0 +1,62 @@
+/* Before opening a file, the entire editor is one centered drop target. */
+#editorPanel.empty>main{display:flex;flex:1 0 auto}
+#editorPanel.empty .fileArea{flex:1}
+#editorPanel.empty #pick{
+  display:flex;align-items:center;justify-content:center;flex:1;min-height:198px;
+  padding:18px;background:var(--panel);border-radius:12px;text-align:center
+}
+#editorPanel.empty .sourceLine{flex-direction:column;justify-content:center;gap:15px}
+#editorPanel.empty .meta{align-items:center;gap:4px}
+.dropFile{width:32px;height:36px;color:var(--muted);stroke-width:1.9}
+.source.ready .dropFile,.openingSpinner,
+#editorPanel.empty.opening :is(.dropFile,.browse,#fileinfo){display:none}
+#editorPanel.empty.opening .openingSpinner{
+  display:block;width:26px;height:26px;border:2.5px solid var(--accent);
+  border-right-color:transparent;border-radius:50%;animation:var(--activity-motion)
+}
+#editorPanel.empty #pick.over{
+  background:color-mix(in srgb,var(--accent) 7%,var(--base));
+  outline:1.5px dashed var(--accent);outline-offset:-2px
+}
+#pick.over .dropFile{color:var(--accent-text)}
+#editorPanel.empty .status{text-align:center}
+@media(prefers-reduced-motion:no-preference){
+  #pick{transition:background-color .16s ease}
+  .dropFile{transition:transform .16s ease-out,color .16s ease}
+  #pick.over .dropFile{transform:translateY(-3px) scale(1.06)}
+  #editorPanel.empty.opening .sourceLine{animation:editorOpening .15s ease-out}
+  @keyframes editorOpening{from{opacity:0;transform:translateY(3px)}}
+}
+
+/* Reserve the same vertical space for both descriptions when changing mode. */
+#soundHint{display:grid;font-size:12px;line-height:1.4;margin-top:2px}
+#soundHint span{grid-area:1/1;overflow-wrap:anywhere}
+#soundHint [aria-hidden=true]{visibility:hidden}
+#options .row{grid-template-columns:minmax(0,1fr) max(186px,var(--field))}
+#options .row>:last-child{width:100%}
+.exportFormat{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px}
+.exportFormat .choice,.exportFormat .segments{width:100%}
+.exportFormat .segments span{min-width:0;padding-inline:3px}
+#editorFooter{min-height:37px;justify-content:flex-end;flex-wrap:wrap;gap:9px 14px}
+#editorFooter .status{flex:1 1 120px}
+#editorActions{display:flex;align-items:center;gap:10px}
+#videoOpen{font-size:var(--label-size);font-weight:var(--label-weight);letter-spacing:var(--label-tracking)}
+@container(max-width:445px){
+  #editorActions{gap:7px}
+  #editorActions :is(.secondary,#save){padding-inline:8px}
+  #editorActions :is(kbd,svg){display:none}
+}
+
+#reviewProgress{flex:none;width:100%;margin:0}
+#stemsOption{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+#stemsOption input{margin:0;appearance:auto;width:15px;height:15px;accent-color:var(--accent-text)}
+#stemsOption small{color:var(--muted);margin-left:3px}
+#reviewStatus{font-variant-numeric:tabular-nums}
+#reviewFoot .dialogActions{flex-wrap:wrap}
+#reviewFoot .dialogActions button{white-space:nowrap}
+#editorFooter .status{word-break:keep-all;overflow-wrap:anywhere}
+@container(max-width:570px){
+  #editorActions #save kbd{display:none}
+  #editorActions{gap:7px}
+  #editorActions :is(.secondary,#save){padding-inline:9px}
+}

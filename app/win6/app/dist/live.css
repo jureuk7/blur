@@ -1,0 +1,24 @@
+#obsLive{
+  grid-column:1/-1;display:grid;gap:10px;background:var(--panel);border-radius:10px;
+  padding:11px 14px;min-width:0;color:var(--ink);text-align:left;font-size:13px;line-height:1.5
+}
+#obsLive .liveRow{display:grid;gap:2px;word-break:keep-all;overflow-wrap:anywhere}
+#obsLive .liveHeading{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#obsLive .liveLabel{
+  display:flex;gap:6px;font-weight:580;align-items:center;min-width:0;
+  color:var(--ink);border-radius:6px;padding:2px 7px;background:var(--base)
+}
+#obsLive .liveLabel::before{content:"";width:7px;height:7px;flex:none;border-radius:100%;background:var(--faint);align-self:center}
+#obsLive [data-state="active"] .liveLabel{background:var(--status-success)}
+#obsLive [data-state="active"] .liveLabel::before{background:var(--success)}
+#obsLive :is([data-state="fault"],[data-state="format"],[data-state="disabled"]) .liveLabel{background:var(--status-error)}
+#obsLive :is([data-state="fault"],[data-state="format"],[data-state="disabled"]) .liveLabel::before{background:var(--danger)}
+#obsLive .liveMeter{width:clamp(68px,18vw,138px);height:5px;border-radius:5px;background:var(--edge);overflow:hidden}
+#obsLive .liveFill{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;transition:transform 220ms ease-out}
+#obsLive .liveDetail,#obsLive .liveHint{color:var(--muted);padding-inline-start:0}
+#welcome #obsLive{font-size:12.5px;padding:10px 12px;max-height:154px;overflow:auto}
+#welcome #obsLive .liveRow[data-state="active"] .liveHint{display:none}
+@media(prefers-reduced-motion:reduce){#obsLive .liveFill{transition:none}}
+/* A live report replaces the generic onboarding instructions. */
+#setupContent:has(#obsLive:not([hidden]) .liveRow:not([data-state="unknown"],[data-state="waiting"])) :is(#obsHint,#obsFormat){display:none}
+#welcome #setupContent:has(#obsLive:not([hidden]) .liveRow:not([data-state="unknown"],[data-state="waiting"])) .prefRow{display:none}

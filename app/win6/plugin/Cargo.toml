@@ -1,0 +1,18 @@
+[package]
+name = "replayguard-obs-mask"
+version = "0.6.17"
+edition = "2021"
+license = "GPL-2.0-or-later"
+
+[lib]
+crate-type = ["staticlib"]
+name = "rgmask"
+
+[dependencies]
+keyboard-mask = { path = "../../model5/engine" }
+df = {package="deep_filter",path="../../df/libDF",default-features=false,features=["tract","default-model-ll"]}
+ndarray = "0.15"
+rtrb = "0.3"
+
+[profile.release]
+strip = "none"

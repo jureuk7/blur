@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>개인 모델을 만들 때 마이크를 확인하고 목소리와 키보드 소리를 녹음해요. 원본 녹음은 저장하지 않아요.</string>
+</dict>
+</plist>

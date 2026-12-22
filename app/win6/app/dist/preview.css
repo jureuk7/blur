@@ -1,0 +1,20 @@
+/* Use the existing segmented control. The monitor has its own row so
+   channel changes and loading states never resize the timeline. */
+#monitorBar{
+  display:flex;align-items:center;gap:10px;grid-row:1;grid-column:1/-1;min-width:0
+}
+#monitorBar .segments{width:132px;flex:none}
+#monitorBar .segments span{min-width:0;height:24px;padding-inline:6px;white-space:nowrap}
+#monitorTracks{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--muted);font-size:12px;line-height:16px
+}
+#signal{grid-template-rows:28px minmax(var(--play-size),1fr) 26px}
+#signal #editorTimeline{grid-row:3}
+#signal #trackPlay,#signal .trackPlot,#signal.waiting #waveInfo{grid-row:2}
+@media(min-width:620px){
+  #signal{grid-template-rows:28px minmax(var(--play-size),1fr) 16px 26px}
+  #signal #editorTimeline{grid-row:4}
+  #signal #trackClock,#signal #mainTicks{grid-row:3}
+}
+#signal.unavailable #waveInfo{overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}

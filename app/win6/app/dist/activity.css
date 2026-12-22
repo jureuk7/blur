@@ -1,0 +1,58 @@
+@import url("./status.css");
+
+/* Status text is announced by the existing live regions. Keep the spinner
+   decorative, and only animate while the underlying operation is pending. */
+:root{--activity-motion:none}
+@media(prefers-reduced-motion:no-preference){
+  :root{--activity-motion:activitySpin .78s linear infinite}
+  @keyframes activitySpin{to{transform:rotate(1turn)}}
+}
+
+#compareLoading,#videoLoading{
+  display:flex;align-items:center;justify-content:center;flex-direction:row;gap:9px
+}
+#compareLoading::before,#videoLoading::before,
+#editorPanel:not(.empty) #feedback.working:has(+ #bar:is([hidden],[value="0"],[value="100"])) #message::before,
+#editorFooter:has(#cancel:disabled:not([hidden])) #feedback.working #message::before,
+#trackReview:has(#reviewProgress:not([hidden])) #reviewStatus::before,
+#personalSettings[aria-busy=true] #personalState::before,
+.recordLive:not(.counting,.listening) .recordState::before,
+#setupContent[aria-busy=true]:has(#obsActions[hidden]) #obsHint::before,
+#setupContent[aria-busy=true] #setupConfirm::before,
+#modelTrain[aria-busy=true]::before,
+#sidebar:has(#historyList[aria-busy=true]) #recentTitle::after{
+  content:"";display:inline-block;box-sizing:border-box;flex:none;
+  width:1em;height:1em;border:1.6px solid var(--accent);border-right-color:transparent;
+  border-radius:50%;vertical-align:-.15em;margin-inline-end:7px;
+  animation:var(--activity-motion)
+}
+#compareLoading::before,#videoLoading::before,
+#setupContent[aria-busy=true] #setupConfirm::before,
+#modelTrain[aria-busy=true]::before{margin:0}
+#sidebar:has(#historyList[aria-busy=true]) #recentTitle::after{margin-inline:7px 0}
+/* Reserve the label width when the shorter working text appears. */
+#modelTrain{min-width:108px}
+#setupContent:has(#obsLocation:not([hidden])) #setupConfirm{min-width:8em}
+
+/* Reuse the icon's own box so loading never displaces adjacent labels. */
+:is(#trackPlay,#comparePlay,.reviewPlay,.samplePlay,.examplePair button)[aria-busy=true]>svg,
+.signal.waiting:not(.unavailable) #trackPlay>svg{
+  border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
+  animation:var(--activity-motion)
+}
+:is(#trackPlay,#comparePlay,.reviewPlay,.samplePlay,.examplePair button)[aria-busy=true]>svg use,
+.signal.waiting:not(.unavailable) #trackPlay>svg use{visibility:hidden}
+#inputReload[aria-busy=true]>svg{animation:var(--activity-motion)}
+
+/* The save bar switches back to the platform's actual progress value as
+   soon as the encoder reports it. Never advance a made-up percentage. */
+@media(prefers-reduced-motion:no-preference){
+  #bar:indeterminate{
+    opacity:1;background:linear-gradient(90deg,transparent,var(--accent),transparent)
+      150% center / 42% 100% no-repeat var(--track);
+    animation:activityScan 1.3s ease-in-out infinite
+  }
+  #bar:indeterminate::-webkit-progress-bar{background:transparent}
+  #bar::-webkit-progress-value{transition:width .16s linear}
+  @keyframes activityScan{from{background-position:-70% center}to{background-position:170% center}}
+}

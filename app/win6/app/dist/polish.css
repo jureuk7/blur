@@ -1,0 +1,40 @@
+/* Native dialogs can use autofocus even on a pointer click. Preserve their
+   focus trap and the resting button stroke. Text fields keep their own cue. */
+:root[data-input=pointer] :is(button,select,input[type=range],input[type=checkbox],input[type=radio]):focus-visible:not(.over),
+:root[data-input=pointer] :is(.segments,.switch) input:focus-visible + span,
+:root[data-input=pointer] .sampleStream:focus-within,
+:root[data-input=pointer] #devicePicker:has(select:focus-visible){outline:none}
+:root[data-input=pointer] button.secondary:focus-visible:not(.over){outline:1px solid var(--edge)}
+:root[data-input=pointer] .icon[data-tip]:focus-visible:not(:hover)::after{opacity:0;visibility:hidden}
+
+/* WebKit can skip :focus-visible for an arrow key or Escape. Keep a
+   keyboard cue on the actual control or the visible label of a radio. */
+:root[data-input=keyboard] :is(button,select,input[type=range]):focus,
+:root[data-input=keyboard] :is(.segments,.switch) input:focus + span,
+:root[data-input=keyboard] #devicePicker:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Equal grid tracks let the thumb follow native radio/pressed states at any
+   width. Only the selected index animates. Resizing needs no measurements. */
+@supports selector(:has(*)){
+  .segments,.compareSwitch{
+    --segment-count:2;--segment-index:0;--segment-gap:2px;
+    position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+    gap:var(--segment-gap);padding:var(--segment-gap)
+  }
+  .segments:has(>label:nth-child(3)){--segment-count:3}
+  .segments:has(>label:nth-child(2)>input:checked),
+  .compareSwitch:has(>button:nth-child(2)[aria-pressed=true]){--segment-index:1}
+  .segments:has(>label:nth-child(3)>input:checked){--segment-index:2}
+  .segments::before,.compareSwitch::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    inset:var(--segment-gap) auto var(--segment-gap) var(--segment-gap);
+    width:calc((100% - var(--segment-gap)) / var(--segment-count) - var(--segment-gap));
+    transform:translateX(calc(var(--segment-index) * (100% + var(--segment-gap))));
+    border-radius:6px;background:var(--tab)
+  }
+  .segments input:checked+span,.compareSwitch button[aria-pressed=true]{background:transparent}
+  @media(prefers-reduced-motion:no-preference){
+    .segments::before,.compareSwitch::before{transition:transform 170ms cubic-bezier(.2,.75,.25,1)}
+    .segments span,.compareSwitch button{transition:color 120ms ease-out}
+  }
+}

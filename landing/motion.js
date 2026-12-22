@@ -1,0 +1,233 @@
+// A scene uses ten beats. Each cue has a start and an end on the same clock.
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
+  const ease = "cubic-bezier(.22,.82,.24,1)";
+  const scenes = new Map();
+  function play(root) {
+    if (reduced.matches || scenes.has(root)) return;
+    const animations = [];
+    scenes.set(root, animations);
+    root.classList.add("in-view");
+    const beat = root.matches(".hero")
+      ? 194
+      : root.matches("#faq,.final,#demo")
+        ? 99
+        : 165;
+    const find = (selector) => root.querySelector(selector);
+    const each = (selector, fn) => root.querySelectorAll(selector).forEach(fn);
+    function cue(el, start, end, frames, easing = ease) {
+      if (!el) return;
+      animations.push(
+        el.animate(frames, {
+          delay: start * beat,
+          duration: (end - start) * beat,
+          easing,
+          fill: "backwards",
+        }),
+      );
+    }
+    function rise(el, start, end, distance = 16) {
+      cue(el, start, end, [
+        { opacity: 0, transform: "translateY(" + distance + "px)" },
+        { opacity: 1, transform: "none" },
+      ]);
+    }
+    function wipe(el, start, end, reverse = false, easing = ease) {
+      cue(
+        el,
+        start,
+        end,
+        [
+          { clipPath: reverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
+          { clipPath: "inset(0 0 0 0)" },
+        ],
+        easing,
+      );
+    }
+    function pulse(el, start, end) {
+      cue(
+        el,
+        start,
+        end,
+        [{ scale: 1 }, { scale: 1.13, offset: 0.38 }, { scale: 1 }],
+        "ease-in-out",
+      );
+    }
+    if (root.matches(".hero")) {
+      const starts = [0, 1, 1.9, 3.1, 4, 4.9, 5.65, 6.4];
+      each(".phrase>*", (el, i) => {
+        const t = starts[i];
+        if (el.matches("span")) {
+          cue(el, t, t + 2.45, [
+            {
+              opacity: 0,
+              transform: "translateY(.38em) rotateX(-32deg)",
+              filter: "blur(6px)",
+            },
+            { opacity: 1, transform: "none", filter: "blur(0px)" },
+          ]);
+        } else {
+          cue(el, t, t + 2.6, [
+            { opacity: 0, scale: 0.36, rotate: "-25deg" },
+            { opacity: 1, scale: 1.1, rotate: "4deg", offset: 0.66 },
+            { opacity: 1, scale: 1, rotate: "0deg" },
+          ]);
+        }
+      });
+      cue(
+        find(".lid"),
+        1.3,
+        3.35,
+        [
+          { transform: "rotate(-26deg)" },
+          { transform: "rotate(11deg)", offset: 0.62 },
+          { transform: "rotate(0deg)" },
+        ],
+        "ease-in-out",
+      );
+      cue(find(".heart path"), 4, 5.9, [
+        { strokeDasharray: "1", strokeDashoffset: "1", fillOpacity: 0 },
+        { strokeDasharray: "1", strokeDashoffset: "0", fillOpacity: 1 },
+      ]);
+      pulse(find(".heart"), 6.6, 8.35);
+      rise(find("p"), 6.7, 9);
+      rise(find(".actions"), 7.1, 9.65);
+      rise(find(".platform-note"), 7.5, 10);
+      return;
+    }
+    if (root.id === "demo") {
+      rise(find(".demohead"), 0, 4);
+      rise(find("#play"), 1.5, 5);
+      rise(find(".timing"), 4, 8);
+      rise(find(".demofoot"), 5.5, 10);
+      return;
+    }
+    if (root.id === "faq" || root.matches(".final")) {
+      each("h2,details,.builds>a,.download-note,.security-link", (el, i) =>
+        rise(el, i * 1.25, i * 1.25 + 5),
+      );
+      return;
+    }
+    each(".story-copy .section-name,h2 span,.story-copy p", (el, i) =>
+      rise(el, i * 0.82, i * 0.82 + 3.5),
+    );
+    const art = find(".signal,.studio,.stems,.personal-art,.privacy-art");
+    rise(art, 1, 4.5, 12);
+    if (find(".signal")) {
+      wipe(find(".trace"), 1.8, 6.3, false, "linear");
+      pulse(find(".mask svg"), 6.5, 10);
+      each(".mask i", (dot, i) => {
+        const t = 1.8 + ([6, 15, 27, 35, 41, 55, 63, 74, 83][i] * 4.5) / 90;
+        cue(dot, t, t + 0.8, [
+          { opacity: 0, scale: 0.25 },
+          { opacity: 1, scale: 1.2 },
+          { opacity: 1, scale: 1 },
+        ]);
+      });
+    } else if (root.id === "live") {
+      rise(find(".mixer"), 2, 5);
+      each(".meter", (el, i) =>
+        cue(
+          el,
+          3 + i * 0.18,
+          9.8 + i * 0.18,
+          [0, 0.62, 0.41, 0.91, 0.8, 0.97, 0.71, 1].map((v) => ({
+            clipPath: "inset(0 " + (100 - v * 100) + "% 0 0)",
+          })),
+          "ease-in-out",
+        ),
+      );
+      cue(find(".filter i"), 2, 7.5, [
+        { backgroundColor: "#63626c" },
+        { backgroundColor: "#63626c", offset: 0.69 },
+        { backgroundColor: "#7662d2" },
+      ]);
+      cue(find(".filter b"), 5.8, 7.5, [
+        { transform: "translateX(-13px)" },
+        { transform: "none" },
+      ]);
+      pulse(find(".filter img"), 7.4, 10);
+    } else if (root.id === "recording") {
+      each(".stems>div", (row, i) => {
+        rise(row, 1.8 + i * 0.65, 4.3 + i * 0.65);
+        row.style.setProperty("--wave-start", 320 + i * 80 + "ms");
+        rise(
+          row.querySelector("small"),
+          i ? 5 + i * 0.6 : 7.4,
+          i ? 7.6 + i * 0.6 : 10,
+          6,
+        );
+      });
+    } else if (root.id === "personal") {
+      rise(find(".model .mic"), 2, 4.5);
+      rise(find(".model .keys"), 4.6, 7);
+      pulse(find(".model .keys"), 6, 8);
+      pulse(find(".model .mic"), 8, 10);
+    } else if (root.id === "security") {
+      rise(find(".lock"), 1.5, 4);
+      cue(
+        find(".shackle"),
+        1,
+        7,
+        [
+          { transform: "rotate(-29deg)" },
+          { transform: "rotate(-29deg)", offset: 0.54 },
+          { transform: "rotate(-32deg)", offset: 0.64 },
+          { transform: "rotate(0deg)", offset: 0.88 },
+          { transform: "rotate(-2deg)", offset: 0.94 },
+          { transform: "rotate(0deg)" },
+        ],
+        "linear",
+      );
+      cue(
+        find(".lock svg"),
+        6.2,
+        8.45,
+        [
+          { transform: "none" },
+          { transform: "translateY(3px) scale(.94)" },
+          { transform: "none" },
+        ],
+        "ease-out",
+      );
+      rise(find(".verify-panel p"), 5.6, 9);
+      rise(find("#verify"), 6.5, 10);
+    }
+  }
+  function reset(root) {
+    scenes.get(root)?.forEach((a) => a.cancel());
+    root.classList.remove("in-view");
+    scenes.delete(root);
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const {
+        target,
+        isIntersecting,
+        intersectionRatio,
+        boundingClientRect: r,
+      } of entries) {
+        if (!isIntersecting) {
+          reset(target);
+          continue;
+        }
+        if (intersectionRatio >= 0.13 || (r.top < 0 && r.bottom > innerHeight))
+          play(target);
+      }
+    },
+    { threshold: [0, 0.13] },
+  );
+  document
+    .querySelectorAll(".hero,#demo,.story,#security,#faq,.final")
+    .forEach((root) => {
+      observer.observe(root);
+      // Keep focused controls visible even when reached by keyboard mid-transition.
+      root.addEventListener("focusin", () =>
+        scenes.get(root)?.forEach((a) => a.finish()),
+      );
+    });
+  reduced.addEventListener("change", () =>
+    scenes.forEach((_, root) => reset(root)),
+  );
+})();

@@ -1,0 +1,53 @@
+:root{
+  color-scheme:light;
+  --wave-rest:#bcbcc6;--accent:#6d48d2;--accent-text:#6541c7;
+  --button-top:#8665e9;--button-bottom:#7047d5;--button-edge:#6035c4;
+  --side:#fafafa;--sidebar-rule:#e8e8ea;--side-input:#f0f0f1;--side-hover:#f5f5f6;--side-current:#ededee;--current-meta:#606061;--secondary:#fff;
+  --base:#fff;--ink:#212120;--icon:#515150;--muted:#6f706e;--faint:#888986;
+  --panel:#f7f7f6;--panel-hover:#f1f1ef;--edge:#dededb;--line:#d4d4d1;
+  --track:#eaeae8;--tab:#fff;--press:#20201f;--press-hover:#353533;--reverse:#fff;--switch-off:#c5c5c2;
+  --inactive:#e9e9e7;--inactive-label:#81817d;--focus:#805ae1;--danger:#a43632;--success:#257151;
+  --status-error:color-mix(in srgb,var(--danger) 10%,var(--base));
+  --status-error-hover:color-mix(in srgb,var(--danger) 17%,var(--base));
+  --status-success:color-mix(in srgb,var(--success) 10%,var(--base));
+  --overlay:0 6px 26px #1414101a,0 1px 4px #1414100c;
+  --bar-height:54px;--nav-start:14px;--nav-size:30px;--nav-gap:6px;--action-gap:6px;
+  --label-size:14px;--label-weight:600;--label-line:20px;--label-tracking:-.02em;
+  --page-top:var(--bar-height);--page-gutter:18px;--page-bottom:18px;--sidebar-width:clamp(196px,23vw,248px);
+  --pad:18px;--group:16px;--row-gap:10px;--radius:7px;--tap:30px;--button-min:60px;--save-inset:14px;--sidebar-action-height:36px;--settings-width:802px;--settings-gap:24px;
+  font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  letter-spacing:-.015em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;background:var(--base);color:var(--ink)
+}
+:root[data-color=dark]{
+  color-scheme:dark;
+  --wave-rest:#62616d;--accent:#aa91ff;--accent-text:#bcabff;
+  --button-top:#8665ed;--button-bottom:#714bd3;--button-edge:#6443c0;
+  --side:#1f1f21;--sidebar-rule:#303032;--side-input:#29292b;--side-hover:#29292b;--side-current:#333335;--current-meta:#bcbcbc;--secondary:#2d2d2f;
+  --base:#19191b;--ink:#f0f0ef;--icon:#cececb;--muted:#aaa9a6;--faint:#999995;
+  --panel:#242424;--panel-hover:#2c2c2b;--edge:#40403f;--line:#484846;
+  --track:#292928;--tab:#454543;--press:#f1f1ee;--press-hover:#dededa;--reverse:#151515;--switch-off:#555552;
+  --inactive:#353534;--inactive-label:#9b9b96;--focus:#ad99ff;--danger:#ffada8;--success:#8ddfb8;
+  --overlay:0 6px 26px #0004,0 1px 4px #0003
+}
+
+:root.mac{--nav-start:90px}
+/* Keep one layout throughout the native editor's size range.
+   The compact drawer is reserved for smaller embedded views. */
+@media(max-width:619px){:root{--sidebar-width:min(230px,76vw)}}
+@media(min-width:620px){
+  :root{
+    --page-top:calc(var(--bar-height) + clamp(0px,6vh - 28px,12px));
+    --page-gutter:clamp(18px,3vw - 1px,26px);--page-bottom:clamp(12px,8vh - 24px,26px)
+  }
+}
+@media(max-height:375px){:root{--page-top:52px}}
+@media(max-width:390px){:root{--page-gutter:14px;--page-bottom:14px}}
+:root{--dialog-inset:20px;--dialog-gap:20px}
+:root{
+  --welcome-width:368px;--welcome-gap:24px;--welcome-title:24px;--welcome-row:74px;
+  --key-top:#fff;--key-face:#f8f7fa;--key-edge:#e2e0e9;--key-base:#f1f0f5;--key-shadow:#37296c1a
+}
+:root[data-color=dark]{
+  --key-top:#3b393f;--key-face:#302e35;--key-edge:#49474e;--key-base:#25242a;--key-shadow:#05050842
+}
+@media(max-height:540px){:root{--welcome-gap:16px;--welcome-title:22px;--welcome-row:66px}}

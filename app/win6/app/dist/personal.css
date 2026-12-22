@@ -1,0 +1,198 @@
+.micLabel,.sampleInfo,#personalRow>div{min-width:0}
+#editorModel,.sampleFilename,#personalName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#editorModel{display:block;font-size:12px;color:var(--muted)}
+#personalSettings{gap:12px}
+#personalSettings>h1{margin-bottom:max(0px,calc(var(--settings-gap) - 12px))}
+#personalRow,#modelSubmit,#personalManage,.modelButtons,.sampleControls{display:flex;align-items:center}
+#personalManage,#modelSubmit{justify-content:space-between;gap:var(--row-gap)}
+#personalManage p,#modelSubmit p,#personalNotice,#modelError{margin:0}
+.modelButtons{gap:var(--row-gap);flex-shrink:0}
+
+/* Each step shares one centered column. */
+#personalSetup{
+  --field:100%;--tap:36px;--step-width:464px;--step-gap:24px;
+  width:min(100%,calc(var(--step-width) + 2 * var(--page-gutter)));
+  min-height:100%;max-width:none;margin:auto;align-content:center;
+  padding-block:12px max(12px,min(9vh,var(--bar-height)));
+}
+#personalSetup[data-view=input]{--step-width:386px}
+#personalSetup[data-view=review]{--step-width:440px}
+#personalSetup .settingsGroup{gap:var(--group)}
+#personalSetup h2{
+  margin:0;outline:none;color:var(--ink);text-align:center;word-break:keep-all;
+  letter-spacing:-.035em;font-size:21px;font-weight:640;line-height:1.35
+}
+#modelFields{
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+  border:none;gap:var(--step-gap);align-items:center
+}
+#guide:has(#recordHelp:not([hidden])) > section:not(#recordHelp){display:none}
+#modelSteps,.sampleSource,.sampleTransport,.reviewSample,.inputRow,#devicePicker{display:flex;align-items:center}
+#modelSteps{justify-content:center;height:24px;margin-bottom:calc(4px - var(--step-gap))}
+#modelSteps button{width:16px;height:26px;display:grid;place-items:center;border-radius:var(--radius)}
+#modelSteps button::before{content:'';width:6px;height:6px;border-radius:6px;background:var(--line)}
+#modelSteps button:enabled:hover::before{background:var(--muted)}
+#modelSteps button[aria-current=step]{width:26px}
+#modelSteps button[aria-current=step]::before{width:16px;background:var(--accent)}
+#modelSteps button:has(~ [aria-current=step])::before{background:var(--icon)}
+#personalSetup .primary{padding-inline:17px}
+#modelSubmit{display:grid;gap:var(--row-gap);justify-content:center;grid-template-columns:minmax(0,1fr)}
+#modelHint:empty,#inputMessage:empty{display:none}
+#modelHint,#modelError,.sampleError,#modelReview>p,#inputMessage{margin:0;text-align:center;word-break:keep-all}
+#modelSubmit .modelButtons{justify-content:center;gap:12px}
+#modelNext{gap:3px;padding:0 14px 0 18px}
+#modelNext svg{height:15px;width:15px}
+#modelCancel{color:var(--muted)}
+#modelCancel:disabled{opacity:.6}
+
+/* Microphone, test and live input use the same column as the title. */
+#micSetup{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#micSetup h2{margin-bottom:8px}
+.inputRow{position:relative}
+.inputRow .choice{height:44px;border-radius:10px}
+.inputRow .choice .inputIcon{right:auto;left:13px;color:var(--icon);width:17px;height:17px}
+.inputRow .choice>svg:last-child{right:51px}
+#inputDevice{font-size:14px;min-width:0;padding-left:40px;padding-right:68px}
+#inputReload{position:absolute;right:6px;width:32px;height:32px;flex:none;color:var(--muted)}
+#inputReload:hover{background:var(--track);color:var(--ink)}
+#inputReload svg{width:16px;height:16px}
+#inputCheck{
+  position:relative;display:grid;justify-items:center;align-content:start;
+  min-height:54px;gap:8px;margin-top:-6px;margin-bottom:-48px
+}
+#inputTest{min-width:106px;font-weight:550}
+#inputTest[aria-pressed=true]{color:var(--accent-text)}
+#inputMeter{width:min(190px,85%);height:5px;background:var(--track);border-radius:5px;overflow:hidden}
+#inputMeter div{height:100%;background:var(--accent);transform:scaleX(var(--level,0));transform-origin:left;border-radius:inherit}
+#inputMessage{font-size:13px;color:var(--muted)}
+#personalSetup[data-view=input] #modelNext{min-width:88px}
+#inputActions{flex-wrap:wrap}
+
+/* One reading surface. The text stays fixed while the controls swap. */
+#modelSamples,.modelSample,#modelReview{min-width:0}
+.modelSample,#modelReview{gap:var(--group)}
+.sampleSource,.reviewSample{justify-content:space-between;gap:var(--row-gap)}
+.settingsGroup .sampleFilename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sampleSource .sampleFilename{font-size:13px;margin:0;color:var(--muted)}
+.sampleSource .sampleDesc,.modelSample:is(.empty,.capturing) .sampleFilename{display:none}
+#personalSetup[data-view=prompt] h2{font-weight:500;font-size:14px;color:var(--muted);letter-spacing:-.015em}
+#personalSetup[data-view=prompt] [data-kind=typing] h2{font-size:21px;font-weight:640;color:var(--ink)}
+#personalSetup[data-view=prompt] .modelSample{gap:14px}
+#personalSetup[data-view=prompt] #modelFields{--step-gap:18px}
+.modelSample:is(.empty,.capturing) .sampleSource{
+  flex-direction:column;gap:var(--step-gap);min-width:0;text-align:center;justify-content:start
+}
+.modelSample:is(.empty,.capturing) .sampleDesc{display:block;color:var(--muted);font-size:14px;line-height:1.65;margin:0;word-break:keep-all}
+.modelSample:is(.empty,.capturing) .sampleSource>.modelButtons,.recordLive{min-height:46px}
+.modelSample:is(.empty,.capturing) .sampleSource>.modelButtons{justify-content:center;flex-wrap:wrap}
+.sampleRecord svg{width:16px;height:16px}
+#devicePicker{
+  position:relative;overflow:hidden;margin:-10px auto 0;min-width:0;max-width:100%;gap:5px;
+  height:30px;font-size:12px;border-radius:var(--radius);padding:0 9px;color:var(--muted)
+}
+#devicePicker:hover{background:var(--panel);color:var(--ink)}
+#devicePicker svg{width:14px;height:14px}
+#devicePicker svg:last-of-type{transform:rotate(90deg)}
+#devicePicker span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sampleDevice{position:absolute;inset:0;opacity:0;width:100%;height:100%;appearance:none}
+:root:not([data-pointer]) #devicePicker:has(select:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+#personalSetup .sampleSource .readingGuide{
+  font-size:clamp(19px,3.15cqw,26px);line-height:1.58;text-align:center;font-weight:620;
+  letter-spacing:-.035em;word-break:keep-all;overflow-wrap:normal;color:var(--ink)
+}
+.readingLine{display:block;position:relative}
+.readingGuide:is(.following,.preroll) .readingLine:not(.active){color:var(--muted)}
+.readingWord{display:inline-block;position:relative;white-space:nowrap}
+.readingInk{
+  position:absolute;inset:0;color:var(--accent-text);pointer-events:none;
+  clip-path:inset(0 calc(100% - var(--read,0%)) 0 0)
+}
+.readingLine.past .readingInk{opacity:0}
+#personalSetup.recording :is(#modelSteps,#devicePicker),
+#personalSetup.recording [data-kind=voice] h2,
+#workspace:has(#personalSetup.recording:not([hidden])) rg-app-bar{visibility:hidden}
+#personalSetup.recording [data-kind=typing] .sampleInfo{visibility:hidden}
+.recordLive{
+  position:relative;outline:none;display:flex;align-items:center;width:min(100%,396px);
+  justify-content:center;gap:10px
+}
+.recordTrace{flex:1;min-width:0;height:32px}
+.recordTrace svg{width:100%;height:100%;stroke:var(--accent);stroke-width:4}
+.recordTime{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap;margin-right:4px}
+.recordLive:is(.listening,.counting) .recordState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.recordLive:not(.listening) .recordTrace{display:none}
+.recordLive:not(.listening) .recordCancel{position:absolute;right:0}
+.recordLive .recordCancel{min-width:56px}
+#personalSetup .recordFinish{min-width:108px;padding-inline:9px;font-variant-numeric:tabular-nums}
+.countBeats{display:grid;place-items:center;color:var(--accent-text);height:100%;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.countBeats strong{font-weight:620}
+#personalSetup[data-view=take] .sampleSource{order:1;justify-content:center}
+#personalSetup[data-view=take] .modelSample:not(.differentDevice) .sampleSource{display:none}
+#personalSetup[data-view=take] .sampleRecord svg{display:none}
+#personalSetup[data-view=take] .sampleSource .sampleFilename{font-size:12px}
+#personalSetup[data-view=take] h2{font-size:18px}
+#personalSetup[data-view=review] #modelName{width:58%}
+.sampleControls{display:grid;grid-template-columns:minmax(0,1fr)}
+.sampleTransport{gap:12px}
+.samplePosition{font-variant-numeric:tabular-nums}
+#modelName{height:var(--tap);border-radius:var(--radius);background:var(--panel);padding:0 10px;cursor:text;user-select:text;-webkit-user-select:text;min-width:0}
+#modelFields input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.samplePlay{position:relative;overflow:hidden;min-width:100px}
+.samplePlay svg{width:14px;height:14px}
+.samplePlay[aria-pressed=true]{color:var(--accent-text)}
+.sampleStream{position:relative;height:54px;min-width:0;flex:1}
+.sampleStream svg{position:absolute;inset:0;width:100%;height:100%;color:var(--wave-rest);stroke-width:2.6;pointer-events:none}
+.sampleStream svg:nth-of-type(2){color:var(--accent);clip-path:inset(0 calc(100% - var(--heard,0%)) 0 0)}
+.sampleStream::after{content:'';pointer-events:none;position:absolute;inset:0 auto 0 var(--heard,0%);width:2px;margin-left:-1px;background:var(--accent);border-radius:2px}
+.sampleStream:has(input:disabled)::after{display:none}
+.sampleStream input{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:none}
+.sampleStream:focus-within{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.samplePosition{font-size:12px;white-space:nowrap;color:var(--muted)}
+#modelReviewRows{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--group)}
+.reviewSample strong{font-size:var(--label-size);font-weight:560}
+.reviewSample p.sampleFilename{margin-top:2px;font-size:12.5px}
+#modelName{width:min(100%,256px)}
+.modelNameRow label{font-size:var(--label-size);font-weight:560;white-space:nowrap}
+#modelReview>p{margin:0}
+
+@media(prefers-reduced-motion:no-preference){
+  #inputMeter div{transition:transform 80ms linear}
+  .readingInk{transition:clip-path 80ms linear,opacity 180ms ease-out}
+  .readingLine{transition:color 150ms ease}
+  #modelReview:not([hidden]),#micSetup:not([hidden]),.modelSample:not([hidden]){animation:stepIn .14s ease-out}
+  @keyframes stepIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+  .samplePlay[aria-pressed=true]::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+}
+@media(prefers-reduced-motion:reduce){
+  .readingGuide.following .readingLine.active{color:var(--accent-text)}
+  .readingInk{display:none}
+}
+@media(max-height:565px){
+  #personalSetup{--step-gap:18px;--group:12px;--tap:33px;padding-block:6px 23px}
+  .sampleStream{height:40px}
+}
+@container(max-width:550px){
+  #personalSetup{--tap:36px;--step-gap:19px;--group:12px}
+  #personalSetup .sampleSource .readingGuide{font-size:clamp(15px,5.2cqw,20px)}
+  #personalSetup h2{font-size:19px}
+  .sampleTransport,.recordLive{gap:7px}
+  .samplePlay{min-width:auto}
+  .samplePosition{font-size:11px}
+  .sampleSource .modelButtons{justify-content:center;flex-wrap:wrap}
+  .reviewSample{gap:6px}
+  .reviewSample .modelButtons{gap:6px}
+}
+
+/* The optional same-take comparison shares the last step and transport. */
+#personalSetup[data-view=prompt] [data-kind=mixed] h2{font-size:21px;font-weight:640;color:var(--ink)}
+#personalSetup .trialDevice{margin:10px auto 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+[data-kind=mixed] .sampleInfo{max-width:100%}
+[data-kind=mixed] .sampleControls{gap:16px}
+#modelModes{width:min(100%,332px);justify-self:center}
+#modelModes span{min-width:0;padding-inline:4px;white-space:nowrap}
+#modelTry svg{width:16px;height:16px}
+#modelSubmit:has(#modelMatch:not([hidden])) #modelHint{color:var(--ink)}
+
+.tapOption{display:flex;align-items:flex-start;gap:10px;text-align:left;font-size:14px;font-weight:550;cursor:pointer}
+.tapOption input{margin:3px 0 0;accent-color:var(--accent);flex:none}
+.tapOption small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.55;margin-top:4px;word-break:keep-all}

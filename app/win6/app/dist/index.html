@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Keyveil</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="miclist.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="frame.css">
+  <link rel="stylesheet" href="compare.css">
+  <link rel="stylesheet" href="video-preview.css">
+  <link rel="stylesheet" href="setup.css">
+  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="personal.css">
+  <link rel="stylesheet" href="polish.css">
+  <script defer src="polish.js"></script>
+  <link rel="stylesheet" href="activity.css">
+  <script defer src="sample-region.js"></script>
+  <script defer src="microphone.js"></script>
+  <script defer src="reading.js"></script>
+  <script defer src="recorder.js"></script>
+  <script defer src="personal.js"></script>
+  <script defer src="live.js"></script>
+  <script defer src="setup.js"></script>
+  <script defer src="frame.js"></script>
+  <script defer src="history.js"></script>
+  <script defer src="stats.js"></script>
+  <script defer src="timeline.js"></script>
+  <script defer src="player.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="preview.js"></script>
+  <script defer src="tracks.js"></script>
+  <script defer src="miclist.js"></script>
+  <script defer src="video-preview.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="brand" viewBox="0 0 24 24"><path stroke-width="2.25" d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-10v6"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><path d="M9.6 3.9 10.3 2h3.4l.7 1.9 2 .9 2-.8 2.5 2.5-.8 2 .9 2 1.5.5v3l-1.8.6-.9 2 .7 1.8-2.4 2.3-1.8-.8-2 .8-.6 1.7h-3.4l-.7-1.9-2-.8-1.9.8-2.5-2.4.8-2-.8-2-1.7-.6v-3l1.7-.6.8-2-.7-1.8L5.6 4l2 .8Z"/></symbol>
+  <symbol id="system" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2.3"/><path d="M9 20.5h6M12 17v3.5"/></symbol>
+  <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.5a2.7 2.7 0 0 1 5.25.7c0 2.1-2.65 2.2-2.65 3.8M12 17h.01"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.5"/><ellipse cx="17" cy="15.7" rx="3" ry="2.5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m7.5 9 4.5-4.5L16.5 9m-9 6 4.5 4.5 4.5-4.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m10 9 5 3-5 3Z"/></symbol>
+  <symbol id="panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="create" viewBox="0 0 24 24"><path d="M12.4 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/><path d="m10 11 8.6-8.6a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L13 14l-4 1Z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.5 15.5 5.2 5.2"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.3"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M6 7l.9 12a2 2 0 0 0 2 1.9h6.2a2 2 0 0 0 2-1.9L18 7m-8 3v7m4-7v7"/></symbol>
+  <symbol id="microphone" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 17V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 19l1.8-7.2a1 1 0 0 1 1-.8h15.5a.9.9 0 0 1 .8 1.2l-1.8 6.3A2 2 0 0 1 18.4 20H4a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="pair" viewBox="0 0 24 24"><path d="M3 6v4m3-6v8m3-6v4m3-2h9M3 16h9m3-2v4m3-6v8m3-6v4"/></symbol>
+  <symbol id="leftIcon" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="rightIcon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="loopIcon" viewBox="0 0 24 24"><path d="m15 3 3 3-3 3M18 6H7a4 4 0 0 0-4 4v2m6 9-3-3 3-3m-3 3h11a4 4 0 0 0 4-4v-2"/></symbol>
+</svg>
+<div id="welcome" hidden>
+  <rg-app-bar aria-hidden="true"></rg-app-bar>
+  <main id="welcomeMain" aria-labelledby="welcomeTitle">
+    <div class="welcomeMark" aria-hidden="true">
+      <svg viewBox="0 0 320 60" id="welcomeWave">
+        <path d="M6 29v2m6-5v8m6-7v6m6-9v12m6-16v20m6-14v8m6-6v4m6-11v18m6-24v30m6-21v12m6-16v20m6-30v40m6-44v48m6-40v32m6-22v12m6-15v18m6-23v28m6-20v12m6-9v6m6-8v10"/>
+        <path d="M200 26v8m6-12v16m6-22v28m6-19v10m6-13v16m6-27v38m6-44v50m6-41v32m6-24v16m6-11v6m6-16v26m6-30v34m6-26v18m6-15v12m6-17v22m6-15v8m6-10v12m6-10v8m6-6v4m6-3v2"/>
+      </svg>
+      <span class="keycap"><svg><use id="welcomeGlyph" href="#brand"/></svg></span>
+    </div>
+    <section id="welcomeHome">
+      <div class="welcomeIntro">
+        <h1 id="welcomeTitle" tabindex="-1" aria-describedby="welcomeIntro">Keyveil</h1>
+        <p id="welcomeIntro">방송과 녹화 영상의 키보드 소리를<br>줄이거나 다른 리듬으로 바꿔요.</p>
+        <div class="examplePair" role="group" aria-label="타이핑 예시 듣기">
+          <button type="button" id="exampleBefore" aria-pressed="false" aria-label="원래 소리 예시 듣기"><svg aria-hidden="true"><use href="#playIcon"/></svg>원래 소리</button>
+          <svg aria-hidden="true"><use href="#rightIcon"/></svg>
+          <button type="button" id="exampleAfter" aria-pressed="false" aria-label="바꾼 소리 예시 듣기"><svg aria-hidden="true"><use href="#playIcon"/></svg>바꾼 소리</button>
+        </div>
+        <p id="exampleError" role="alert" hidden>예시를 재생하지 못했어요. 다시 눌러 주세요.</p>
+      </div>
+      <div class="welcomeActions">
+        <button id="welcomeOpen" disabled aria-keyshortcuts="Control+O Meta+O">
+          <svg aria-hidden="true"><use href="#folder"/></svg>
+          <span><strong>녹화 파일 열기</strong><span id="welcomeFileHint">원본과 비교한 뒤 새 파일로 저장해요.</span></span>
+          <kbd data-shortcut="O" aria-hidden="true"></kbd>
+        </button>
+        <button id="welcomeObs" disabled>
+          <svg aria-hidden="true"><use href="#microphone"/></svg>
+          <span><strong>OBS에서 실시간으로 바꾸기</strong><span id="welcomeObsHint">방송용 마이크 필터를 설정해요.</span></span>
+          <svg aria-hidden="true"><use href="#rightIcon"/></svg>
+        </button>
+        <button id="welcomeModel" type="button" disabled>
+          <svg aria-hidden="true"><use href="#pair"/></svg>
+          <span><strong>개인 모델 만들기</strong><span>기본 모델로 바로 시작해도 돼요.</span></span>
+          <svg aria-hidden="true"><use href="#rightIcon"/></svg>
+        </button>
+      </div>
+      <button id="welcomeSkip" class="quiet">파일 없이 둘러보기</button>
+    </section>
+    <div id="welcomeDetails" hidden>
+      <h1 id="setupTitle" tabindex="-1">OBS 플러그인 설치</h1>
+    </div>
+  </main>
+</div>
+<div id="workspace" hidden>
+ <rg-app-bar role="banner">
+   <button data-nav class="icon" id="historyToggle" aria-controls="sidebar" aria-expanded="false" aria-label="사이드바 열기"><svg aria-hidden="true"><use href="#panel"/></svg></button>
+   <button data-nav class="icon" type="button" id="settingsBack" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)" aria-keyshortcuts="Escape" hidden><svg aria-hidden="true"><use href="#leftIcon"/></svg></button>
+   <span class="pageTitle prefsTitle">설정</span>
+   <span class="pageTitle wizardTitle">개인 모델 만들기</span>
+   <div id="fileHeadline" hidden>
+     <button type="button" id="projectTitle" title="제목 바꾸기" data-tauri-drag-region="false">
+       <span dir="auto"></span>
+       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 5.5 18.5 2.5a2.12 2.12 0 0 1 3 3l-3 3M15.5 5.5l3 3M15.5 5.5 4 17l-1 4 4-1L18.5 8.5"/></svg>
+     </button>
+     <input id="projectInput" type="text" aria-label="프로젝트 제목" autocomplete="off" spellcheck="false" dir="auto" maxlength="160" hidden data-tauri-drag-region="false">
+   </div>
+   <div class="toolbar">
+     <button class="icon" type="button" id="modelCancel" aria-label="만들기 취소" data-tip="만들기 취소" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+     <button class="icon" id="help" type="button" aria-label="도움말" aria-haspopup="dialog" data-tip="도움말"><svg aria-hidden="true"><use href="#helpIcon"/></svg></button>
+   </div>
+ </rg-app-bar>
+ <div id="historyShade" hidden></div>
+ <aside id="sidebar" aria-label="사이드바" hidden>
+   <section class="recent" aria-labelledby="recentTitle">
+     <label class="searchField">
+      <svg aria-hidden="true"><use href="#search"/></svg>
+      <input id="historySearch" type="search" placeholder="제목 또는 파일명" aria-label="제목 또는 파일명 검색" autocomplete="off" spellcheck="false" maxlength="160">
+     </label>
+     <div class="sideCaption">
+      <h2 id="recentTitle">최근 작업</h2>
+      <button id="newFile" class="icon" aria-label="새 파일 열기" data-tip="새 파일 열기"><svg aria-hidden="true"><use href="#create"/></svg></button>
+      <button type="button" class="icon" id="historyClear" aria-label="기록 모두 지우기" data-tip="기록 모두 지우기" disabled><svg aria-hidden="true"><use href="#trash"/></svg></button>
+     </div>
+     <p id="historyEmpty">아직 저장한 작업이 없어요.</p>
+     <div id="historyList"></div>
+   </section>
+   <div id="sidebarTools">
+   <button id="obsShortcut" type="button" aria-controls="setupContent"><svg aria-hidden="true"><use href="#microphone"/></svg>OBS 필터</button>
+   <button id="settings" type="button" aria-pressed="false" aria-controls="setupPanel"><svg aria-hidden="true"><use href="#gear"/></svg>설정</button>
+   </div>
+ </aside>
+ <div id="sidebarGrip" role="separator" tabindex="0" aria-label="사이드바 너비 조절" aria-orientation="vertical"
+      aria-controls="sidebar" title="두 번 클릭하면 기본 너비로 돌아가요." data-tauri-drag-region="false"></div>
+ <div id="historyMenu" role="group" aria-label="더보기" hidden>
+   <button id="historyCompare"><svg aria-hidden="true"><use href="#pair"/></svg>원본과 비교</button>
+   <button id="historyReveal"><svg aria-hidden="true"><use href="#folder"/></svg><span id="revealLabel">저장 위치 보기</span></button>
+   <button id="historyRemove"><svg aria-hidden="true"><use href="#trash"/></svg>목록에서 지우기</button>
+ </div>
+<div class="shell empty" id="editorPanel">
+ <main>
+   <div class="fileArea">
+    <button class="source" id="pick" aria-keyshortcuts="Meta+O Control+O">
+     <span class="sourceLine">
+       <svg class="dropFile" viewBox="0 0 32 36" aria-hidden="true">
+         <path d="M7 2h12l9 9v19a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"/>
+         <path d="M18 2v7a3 3 0 0 0 3 3h7M12 17l8 5-8 5Z"/>
+       </svg>
+       <span class="openingSpinner" aria-hidden="true"></span>
+       <span class="meta"><strong id="filename">파일을 여기에 끌어다 놓으세요</strong><span id="fileinfo">MKV, MP4, MOV, 오디오 파일</span></span>
+       <span class="browse"><span id="pickLabel">파일 열기</span><kbd data-shortcut="O">⌘O</kbd></span>
+     </span>
+    </button>
+    <div id="trackPrompt">
+      <span id="micListHint">마이크만 녹음된 트랙을 골라 주세요.</span>
+      <button id="micListOpen" type="button" class="secondary" aria-haspopup="dialog" aria-controls="micListDialog"><svg aria-hidden="true"><use href="#playIcon"/></svg>트랙별로 듣기</button>
+    </div>
+    <div class="signal" id="signal" role="group" aria-label="소리 비교" hidden>
+      <div id="monitorBar"><div class="segments" role="radiogroup" aria-label="미리 들을 소리" aria-describedby="monitorTracks">
+        <label><input type="radio" id="monitorA" name="monitor" checked><span>원본</span></label>
+        <label><input type="radio" id="monitorB" name="monitor"><span>처리 후</span></label>
+      </div><span id="monitorTracks" role="status"></span></div>
+      <button type="button" id="trackPlay" class="primary" aria-label="원본 듣기" aria-pressed="false" disabled>
+        <svg aria-hidden="true"><use href="#playIcon"/></svg>
+      </button>
+      <div class="trackPlot">
+        <svg id="wave" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 880 56">
+          <defs><clipPath id="playedClip"><rect id="playedWidth" width="0" height="56"/></clipPath></defs>
+          <path id="trace"/>
+          <use href="#trace" stroke="var(--accent)" clip-path="url(#playedClip)"/>
+        </svg>
+        <input type="range" id="trackSeek" aria-label="재생 위치" aria-describedby="waveInfo" min="0" max="10" step="any" value="0" disabled>
+      </div>
+      <span id="trackClock" aria-hidden="true">0:00</span>
+      <span id="mainTicks" aria-hidden="true"></span>
+      <div id="editorTimeline"></div>
+      <span id="waveInfo" role="status"></span>
+    </div>
+   </div>
+   <fieldset id="options" hidden>
+    <legend class="sr">트랙과 내보내기 설정</legend>
+    <span class="sr" id="micInfo">마이크만 따로 녹음된 트랙을 골라 주세요.</span>
+    <span class="sr" id="formatInfo">선택한 소리를 한 트랙으로 합쳐요. MKV는 편집용 트랙을 따로 담을 수도 있어요.</span>
+    <div class="rows">
+    <div class="row">
+      <div class="micLabel"><label for="mic" class="setting">마이크</label><span id="editorModel" hidden></span></div>
+      <div class="micPicker">
+        <div class="choice"><select id="mic" disabled aria-label="마이크 트랙" aria-describedby="micInfo"><option value="">트랙 선택</option></select><svg aria-hidden="true"><use href="#chevron"/></svg></div>
+        <button type="button" id="micListen" hidden class="icon" aria-label="트랙별로 듣기" data-tip="트랙별로 듣기" aria-haspopup="dialog" aria-controls="micListDialog"><svg aria-hidden="true"><use href="#pair"/></svg></button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modeCopy">
+        <span class="setting" id="soundLabel">키보드 소리</span>
+        <p id="soundHint" aria-live="polite">
+          <span>원래 소리를 줄이고 다른 리듬으로 채워요.</span>
+          <span aria-hidden="true">다른 리듬의 타건음을 작게 넣어요.</span>
+        </p>
+      </div>
+      <div class="segments" role="radiogroup" aria-labelledby="soundLabel" aria-describedby="soundHint">
+        <label><input type="radio" name="sound" value="replace" id="texture" checked><span>바꾸기</span></label>
+        <label><input type="radio" name="sound" value="reduce" id="suppress"><span>줄이기</span></label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="setting"><span id="outputLabel">저장 유형</span></div>
+      <div class="exportFormat">
+        <div class="segments" role="radiogroup" aria-labelledby="outputLabel">
+          <label><input type="radio" name="media" id="videoFormat" value="video" disabled><span>영상</span></label>
+          <label><input type="radio" name="media" id="audioFormat" value="audio" checked><span>오디오</span></label>
+        </div>
+        <div class="choice">
+          <select id="format" aria-label="파일 형식" aria-describedby="formatInfo"></select>
+          <svg aria-hidden="true"><use href="#chevron"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="row" id="trackRow" hidden>
+      <span class="setting" id="tracksCaption">저장할 소리</span>
+      <button id="reviewTracks" type="button" class="choice" aria-labelledby="tracksCaption trackSummary" aria-haspopup="dialog" aria-controls="trackReview" disabled>
+        <span id="trackSummary">마이크만</span>
+        <svg aria-hidden="true"><use href="#rightIcon"/></svg>
+      </button>
+    </div>
+    </div>
+   </fieldset>
+ </main>
+ <footer id="editorFooter" hidden>
+   <div class="status">
+     <div id="normal"></div>
+     <div id="feedback" role="status" aria-live="polite" hidden><strong id="message"></strong><span id="detail"></span></div>
+     <progress id="bar" max="100" aria-label="저장 진행률" hidden></progress>
+   </div>
+   <div id="editorActions" hidden>
+     <button class="secondary compareLabel" id="compareOpen" type="button" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#pair"/></svg>상세 비교</button>
+     <button class="secondary" id="videoOpen" type="button" aria-haspopup="dialog" hidden disabled><svg aria-hidden="true"><use href="#film"/></svg>영상 미리보기</button>
+     <button class="primary" id="save" title="새 파일로 저장" aria-keyshortcuts="Meta+S Control+S" disabled>전체 구간 저장<kbd data-shortcut="S">⌘S</kbd></button>
+     <button class="secondary" id="cancel" hidden>저장 취소</button>
+   </div>
+ </footer>
+</div>
+<main id="setupPanel" aria-label="설정" hidden>
+ <div class="settingsBody" id="generalSettings">
+  <section class="settingsGroup" aria-labelledby="generalTitle">
+    <h1 id="generalTitle">일반</h1>
+    <div class="prefRow">
+      <h2 id="appearanceLabel">화면 모드</h2>
+      <div class="segments" role="radiogroup" id="appearanceModes" aria-labelledby="appearanceLabel">
+        <label data-choice="system"><input type="radio" name="appearance" data-mode="system" value="system" checked><span>시스템</span></label>
+        <label data-choice="light"><input type="radio" name="appearance" data-mode="light" value="light"><span>라이트</span></label>
+        <label data-choice="dark"><input type="radio" name="appearance" data-mode="dark" value="dark"><span>다크</span></label>
+      </div>
+    </div>
+    <div class="prefRow">
+      <div>
+        <h2>최근 작업</h2>
+      </div>
+      <button class="secondary" id="clearRecent" aria-haspopup="dialog" disabled>목록 지우기</button>
+    </div>
+    <div class="prefRow" id="fileAccess">
+      <div>
+        <details id="privacyInfo">
+          <summary>개인정보와 삭제 방법</summary>
+          <p>영상과 마이크 소리는 이 기기에서 처리해요. 앱과 OBS 필터는 파일이나 녹음을 개발자에게 보내지 않아요.</p>
+          <p>최근 작업에는 제목, 파일 위치와 설정이 최대 50개 남아요. ‘목록 지우기’를 눌러도 원본과 저장한 파일은 남아요.</p>
+          <p>원본 녹음은 저장하지 않아요. 모델 이름과 사용 여부, 소리 특징은 이 기기에 저장해요. ‘내 타건음 재조합’을 선택하면 짧게 잘라 섞은 타건음도 모델에 저장해요. 모델을 삭제한 뒤 OBS를 다시 시작하면 기본 모델로 돌아가요.</p>
+          <p class="windowsOnly">Windows에서 앱을 설치할 때 Microsoft나 GitHub에서 필요한 도구를 내려받을 수 있어요. 앱을 제거해도 최근 작업과 개인 모델은 남아요.</p>
+        </details>
+        <p id="needTools" hidden></p>
+      </div>
+    </div>
+  </section>
+  <section class="settingsGroup" id="personalSettings" aria-labelledby="personalTitle">
+    <h1 id="personalTitle">개인 모델</h1>
+    <div class="prefRow" id="personalRow">
+      <div>
+        <h2 id="personalName">내 목소리와 키보드에 맞추기</h2>
+        <p id="personalState" role="status">모델 확인 중…</p>
+      </div>
+      <button type="button" class="secondary" id="personalCreate" disabled>만들기</button>
+      <label id="personalSwitch" class="switch" hidden><input type="checkbox" id="personalEnable" role="switch" aria-label="개인 모델 사용"><span aria-hidden="true"></span></label>
+    </div>
+    <div id="personalManage" hidden>
+      <p>모델을 바꿨다면 방송이나 녹화를 마친 뒤 OBS를 다시 시작해 주세요.</p>
+      <div class="modelButtons">
+        <button type="button" class="quiet" id="personalRemove" aria-haspopup="dialog">삭제</button>
+        <button type="button" class="secondary" id="personalReplace">다시 만들기</button>
+      </div>
+    </div>
+    <p id="personalNotice" role="status" hidden></p>
+  </section>
+  <section class="settingsGroup" aria-labelledby="connectTitle">
+    <h1 id="connectTitle">연동</h1>
+    <div id="setupContent">
+      <div class="prefRow">
+        <div>
+          <h2 id="obsLabel" tabindex="-1">OBS 플러그인</h2>
+          <p id="obsHint"></p>
+          <p id="obsLocation" hidden></p>
+        </div>
+        <button class="secondary" type="button" id="obsChoice" aria-controls="obsFormat" hidden>설치하기</button>
+      </div>
+      <div id="obsLive" hidden></div>
+      <p id="obsFormat" hidden>OBS 설정 → 오디오에서 샘플 레이트를 <strong>48 kHz</strong>로 맞춰 주세요.<br>다른 값에서는 마이크 소리가 나오지 않아요.</p>
+      <p id="setupError" role="alert" hidden></p>
+      <div class="dialogActions" id="obsActions" hidden>
+        <button class="secondary" id="setupLater">이전</button>
+        <button class="primary" id="setupConfirm">확인</button>
+      </div>
+    </div>
+  </section>
+ </div>
+ <div id="personalSetup" class="settingsBody" hidden>
+   <section class="settingsGroup" aria-labelledby="modelTitle">
+     <h1 id="modelTitle" class="sr">개인 모델 만들기</h1>
+     <fieldset id="modelFields">
+       <legend class="sr">개인 모델 만들기</legend>
+       <nav id="modelSteps" aria-label="개인 모델 만들기 단계">
+         <button type="button" aria-label="1단계 마이크" title="마이크"></button>
+         <button type="button" aria-label="2단계 목소리" title="목소리"></button>
+         <button type="button" aria-label="3단계 키보드" title="키보드"></button>
+         <button type="button" aria-label="4단계 확인" title="확인"></button>
+       </nav>
+       <section id="micSetup" hidden aria-labelledby="inputHeading">
+         <h2 id="inputHeading" tabindex="-1">방송용 마이크를 골라 주세요</h2>
+         <div class="inputRow">
+           <div class="choice">
+             <svg class="inputIcon" aria-hidden="true"><use href="#microphone"/></svg>
+             <select id="inputDevice" aria-label="녹음할 마이크" disabled></select>
+             <svg aria-hidden="true"><use href="#chevron"/></svg>
+           </div>
+           <button type="button" id="inputReload" class="icon" data-tip="목록 새로고침" aria-label="목록 새로고침">
+             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M20 11A8 8 0 0 0 6 6m-2 7a8 8 0 0 0 14 5"/></svg>
+           </button>
+         </div>
+       </section>
+       <div id="modelSamples"></div>
+       <label id="devicePicker" hidden>
+         <svg aria-hidden="true"><use href="#microphone"/></svg>
+         <span aria-hidden="true"></span>
+         <svg aria-hidden="true"><use href="#rightIcon"/></svg>
+         <select id="sampleDevice" aria-label="마이크 변경"></select>
+       </label>
+       <section id="modelReview" hidden>
+         <h2 tabindex="-1">녹음을 확인해 주세요</h2>
+         <div id="modelReviewRows"></div>
+         <div class="prefRow modelNameRow">
+           <label for="modelName">모델 이름</label>
+           <input id="modelName" type="text" maxlength="32" placeholder="예) 서재 마이크" autocomplete="off" spellcheck="false">
+         </div>
+         <label class="tapOption"><input type="checkbox" id="modelTaps"><span>내 타건음 재조합<small>키보드 녹음을 짧게 잘라 섞은 소리를 이 기기의 개인 모델에 저장해요. 원본 녹음은 저장하지 않아요.</small></span></label>
+       </section>
+       <div id="modelSubmit">
+         <p id="modelHint" role="status"></p>
+         <div class="modelButtons">
+           <div id="inputActions" class="modelButtons" hidden>
+             <button type="button" id="inputTest" class="secondary" disabled>마이크 테스트</button>
+             <button type="button" id="inputSettings" class="secondary" hidden>시스템 설정 열기</button>
+           </div>
+           <button type="button" id="modelNext" class="primary" disabled>다음<svg aria-hidden="true"><use href="#rightIcon"/></svg></button>
+           <button type="button" id="modelMatch" class="primary" hidden>같은 마이크로 다시 녹음</button>
+           <button type="button" id="modelTry" class="secondary" hidden><svg aria-hidden="true"><use href="#pair"/></svg>적용 전 비교</button>
+           <button type="button" id="modelReturn" class="primary" hidden>확인으로 돌아가기</button>
+           <button type="button" id="modelTrain" class="primary" disabled hidden>만들고 적용</button>
+         </div>
+       </div>
+       <div id="inputCheck" hidden>
+         <div id="inputMeter" hidden role="meter" aria-label="마이크 입력 음량" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+         <p id="inputMessage" role="status" aria-live="polite"></p>
+       </div>
+     </fieldset>
+     <p id="modelError" role="alert" hidden></p>
+   </section>
+ </div>
+</main>
+</div>
+<template id="sampleTemplate">
+  <section class="modelSample" hidden>
+    <h2 tabindex="-1"></h2>
+    <div class="sampleSource">
+      <div class="sampleInfo">
+        <p class="sampleFilename"></p>
+        <p class="sampleDesc"></p>
+      </div>
+      <div class="modelButtons">
+        <button type="button" class="primary sampleRecord"><svg aria-hidden="true"><use href="#microphone"/></svg><span>녹음 시작</span></button>
+      </div>
+      <div class="recordLive" tabindex="-1" hidden>
+        <div class="countBeats" aria-hidden="true" hidden><strong></strong></div>
+        <span class="recordState" role="status"></span>
+        <div class="recordTrace" aria-hidden="true">
+          <svg viewBox="0 0 500 66" preserveAspectRatio="none"><path/></svg>
+        </div>
+        <span class="recordTime" hidden></span>
+        <button type="button" class="secondary recordCancel" aria-label="녹음 취소">취소</button>
+        <button type="button" class="primary recordFinish" disabled hidden>녹음 완료</button>
+      </div>
+    </div>
+    <div class="sampleControls" hidden>
+      <div class="sampleTransport">
+        <button type="button" class="secondary samplePlay" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#playIcon"/></svg><span>들어보기</span>
+        </button>
+        <div class="sampleStream">
+          <svg aria-hidden="true" viewBox="0 0 800 80" preserveAspectRatio="none"><path/></svg>
+          <svg aria-hidden="true" viewBox="0 0 800 80" preserveAspectRatio="none"><path/></svg>
+          <input type="range" class="sampleSeek" min="0" max="0" step="0.001" value="0" disabled>
+        </div>
+        <output class="samplePosition" aria-hidden="true"></output>
+      </div>
+    </div>
+    <p class="sampleError" role="alert" hidden></p>
+  </section>
+</template>
+<template id="modelModeTemplate">
+  <div class="segments" id="modelModes" role="radiogroup" aria-label="비교할 소리">
+    <label><input type="radio" name="modelMode" value="original" checked><span>원본</span></label>
+    <label><input type="radio" name="modelMode" value="default"><span>기본 모델</span></label>
+    <label><input type="radio" name="modelMode" value="personal"><span>개인 모델</span></label>
+  </div>
+</template>
+<template id="reviewSampleTemplate">
+  <div class="reviewSample">
+    <div class="sampleInfo">
+      <strong></strong>
+      <p class="sampleFilename"></p>
+    </div>
+    <div class="modelButtons">
+      <button type="button" class="secondary samplePlay" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#playIcon"/></svg><span>들어보기</span>
+      </button>
+      <button type="button" class="secondary editSample">수정</button>
+    </div>
+  </div>
+</template>
+<dialog id="videoPreview" aria-labelledby="videoTitle" aria-describedby="videoName">
+  <div class="dialogTop">
+    <h1 id="videoTitle" class="compareLabel">영상 미리보기</h1>
+    <span id="videoName"></span>
+    <button type="button" class="icon" id="videoClose" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div id="videoStage">
+    <video id="videoPlayer" controls controlslist="nodownload noremoteplayback" disableremoteplayback playsinline preload="auto" aria-labelledby="videoTitle videoRange" hidden></video>
+    <p id="videoLoading" role="status" hidden>영상을 준비하고 있어요…</p>
+    <div id="videoError" hidden>
+      <p id="videoErrorText" role="alert"></p>
+      <button type="button" id="videoRetry" class="secondary">다시 시도</button>
+    </div>
+  </div>
+  <div id="videoNavigation">
+    <button type="button" class="icon" id="videoPrevious" aria-label="이전 구간" title="이전 구간"><svg aria-hidden="true"><use href="#leftIcon"/></svg></button>
+    <output id="videoRange"></output>
+    <button type="button" class="icon" id="videoNext" aria-label="다음 구간" title="다음 구간"><svg aria-hidden="true"><use href="#rightIcon"/></svg></button>
+  </div>
+</dialog>
+<dialog id="obsGuard" aria-labelledby="obsGuardTitle" aria-describedby="obsGuardHint">
+  <h1 id="obsGuardTitle"></h1>
+  <p id="obsGuardHint" role="status"></p>
+  <div class="dialogActions">
+    <button type="button" class="secondary" id="obsGuardCancel" autofocus>나중에</button>
+    <button type="button" class="primary" id="obsGuardRetry">다시 확인</button>
+  </div>
+</dialog>
+<dialog id="modelConfirm" aria-labelledby="modelConfirmTitle" aria-describedby="modelConfirmHint">
+  <h1 id="modelConfirmTitle"></h1>
+  <p id="modelConfirmHint"></p>
+  <div class="dialogActions">
+    <button type="button" id="modelKeep" class="secondary" autofocus>취소</button>
+    <button type="button" id="modelProceed" class="primary"></button>
+  </div>
+</dialog>
+<dialog id="micListDialog" aria-labelledby="micListTitle" aria-describedby="micListLead">
+  <div class="dialogTop">
+    <h1 id="micListTitle">마이크 트랙 선택</h1>
+    <button class="icon" type="button" id="micListClose" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p id="micListLead">같은 구간을 들어보고 마이크만 녹음된 트랙을 골라 주세요.</p>
+  <div id="micListTimeline"></div>
+  <div id="micListRows" role="radiogroup" aria-labelledby="micListTitle"></div>
+  <p id="micListStatus" role="status" hidden></p>
+  <div class="dialogActions"><button type="button" class="primary" id="micListApply" disabled>마이크로 선택</button></div>
+</dialog>
+<dialog id="trackReview" aria-labelledby="reviewTitle" aria-describedby="reviewLead">
+ <div class="dialogTop">
+  <h1 id="reviewTitle">함께 저장할 소리</h1>
+  <button class="icon" type="button" id="closeReview" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </div>
+ <p id="reviewLead"></p>
+ <div id="reviewTimeline" hidden></div>
+ <progress id="reviewProgress" aria-label="전체 구간 확인" max="100" hidden></progress>
+ <div id="reviewList" role="group" aria-label="함께 저장할 원본 트랙"></div>
+ <div id="reviewStatus" role="status" hidden></div>
+ <div id="reviewFoot">
+   <label id="stemsOption" hidden><input type="checkbox" id="stems"><span>편집용 트랙도 따로 저장 <small>MKV</small></span></label>
+   <p id="reviewResult" aria-live="polite"></p>
+   <div class="dialogActions">
+    <button type="button" id="onlyMic" class="secondary">마이크만 사용</button>
+    <button type="button" id="applyTracks" class="primary" disabled>적용</button>
+   </div>
+ </div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compareTitle">
+ <rg-app-bar class="compareHead" role="banner">
+   <button data-nav id="compareClose" class="icon" title="편집기로 돌아가기 (Esc)" aria-label="편집기로 돌아가기" autofocus><svg aria-hidden="true"><use href="#leftIcon"/></svg></button>
+   <h1 class="compareLabel pageTitle" id="compareTitle">상세 비교</h1>
+   <span id="compareName"></span>
+   <div class="compareSwitch" role="group" aria-label="분석 그래프">
+    <button id="waveTab" aria-pressed="true">파형</button><button id="frequencyTab" aria-pressed="false">주파수</button>
+   </div>
+ </rg-app-bar>
+ <div class="positionLine">
+   <button id="previousClip" class="icon" aria-label="이전 10초" title="이전 10초"><svg aria-hidden="true"><use href="#leftIcon"/></svg></button>
+   <button id="nextClip" class="icon" aria-label="다음 10초" title="다음 10초"><svg aria-hidden="true"><use href="#rightIcon"/></svg></button>
+   <div id="compareTimeline"></div>
+ </div>
+ <div id="analysisBody">
+   <div id="compareLoading" role="status" hidden>소리 불러오는 중…</div>
+   <div id="compareError" role="alert" hidden>
+     <p id="compareErrorText"></p><div><button id="retryCompare" class="secondary">다시 시도</button><button id="previewInstead" class="secondary">지금 설정으로 듣기</button></div>
+   </div>
+   <div id="waveView" hidden>
+    <div class="sampleRow">
+     <div class="channelHead"><strong class="keyA">원본</strong><span id="metricsA"></span></div>
+     <div class="audioGraph"><canvas id="graphA" aria-label="원본 파형"></canvas></div>
+    </div>
+    <div class="sampleRow">
+     <div class="channelHead"><strong class="keyB" id="sampleB">처리 후</strong><span id="metricsB"></span></div>
+     <div class="audioGraph"><canvas id="graphB" aria-label="처리 후 파형"></canvas></div>
+    </div>
+    <div id="waveTicks" aria-hidden="true"></div>
+   </div>
+   <div id="frequencyView" hidden>
+    <div class="spectrumPlot">
+     <div class="legends"><span class="keyA">원본</span><span id="spectrumB" class="keyB">처리 후</span><span>dBFS</span></div>
+     <div class="freqCanvas"><canvas id="spectrum" aria-label="주파수별 소리 크기 비교"></canvas></div>
+    </div>
+   </div>
+   <div id="compareTable">
+    <table id="overall" aria-label="구간 레벨">
+     <thead><tr><th>dBFS</th><th>원본</th><th id="overallB">처리 후</th><th>차이 (dB)</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <table id="levels" aria-label="대역별 실효 레벨 dBFS와 두 레벨의 차이 dB">
+      <thead><tr><th>주파수</th><th>원본</th><th id="bandB">처리 후</th><th>차이 (dB)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+   </div>
+ </div>
+ <div id="transport">
+   <div class="listenRow">
+    <button class="primary" id="comparePlay" aria-label="재생" aria-pressed="false" title="재생 / 일시 정지 (Space)"><svg aria-hidden="true"><use href="#playIcon"/></svg></button>
+    <button class="icon" id="compareLoop" title="구간 반복" aria-label="구간 반복" aria-pressed="false"><svg aria-hidden="true"><use href="#loopIcon"/></svg></button>
+    <div class="seekControl">
+     <input id="sampleSeek" type="range" min="0" max="10" step="0.01" value="0" aria-label="구간 내 재생 위치">
+     <span id="hoverTime" aria-hidden="true" hidden></span>
+    </div>
+    <output id="clipClock">0:00.0 / 0:10.0</output>
+    <div class="compareSwitch" role="group" aria-label="들을 소리">
+      <button id="listenA" aria-pressed="false"><kbd>A</kbd> 원본</button>
+      <button id="listenB" aria-pressed="true"><kbd>B</kbd> <span id="listenBName">처리 후</span></button>
+      <button id="listenC" hidden aria-pressed="false" title="여기서 목소리가 들리면 함께 줄어든 거예요."><kbd>C</kbd> 줄어든 소리</button>
+    </div>
+   </div>
+ </div>
+ <div id="compareNotice" role="status" hidden></div>
+</dialog>
+<dialog id="clearDialog" aria-labelledby="clearTitle" aria-describedby="clearHint">
+  <h1 id="clearTitle">작업 기록을 모두 지울까요?</h1>
+  <p id="clearHint">원본과 저장한 파일은 그대로 남아요.</p>
+  <div class="dialogActions">
+    <button id="keepHistory" class="secondary" autofocus>취소</button>
+    <button id="confirmClear" class="primary">모두 지우기</button>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="helpTitle">
+  <div class="dialogTop"><h1 id="helpTitle">도움말</h1><button class="icon" id="closeHelp" autofocus aria-label="닫기"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <section id="recordHelp" hidden><h2>개인 모델 만들기</h2>
+    <p>게임과 음악 소리를 잠시 끄고 방송용 마이크를 고르세요. ‘마이크 테스트’는 최대 10초 동안 음량만 확인해요.</p>
+    <p>‘녹음 시작’을 누르면 3초 뒤에 녹음을 시작해요. 목소리와 키보드 소리를 각각 6초 이상 녹음한 뒤 ‘녹음 완료’를 눌러 주세요.</p>
+    <p>보라색은 예문을 8초에 걸쳐 읽는 속도예요. 편한 속도로 읽으세요. 15초 넘게 녹음하면 소리가 가장 많이 담긴 15초 구간만 골라 사용해요.</p>
+    <p>마이크를 바꾸려면 녹음 버튼 아래의 마이크 이름을 누르세요. 목소리와 키보드 소리는 같은 마이크로 녹음해 주세요.</p>
+  </section>
+  <section><h2>마이크 트랙 고르기</h2>
+    <p>‘트랙별로 듣기’에서 게임이나 음악 없이 마이크만 녹음된 트랙을 골라 주세요. 재생 중에 ‘원본’과 ‘처리 후’를 누르면 같은 지점에서 소리를 바꿔 들을 수 있어요.</p>
+  </section>
+  <section><h2>듣고 싶은 구간 고르기</h2>
+    <p>시간 막대의 양끝을 끌면 길이가 바뀌고, 가운데를 끌면 구간이 이동해요. 파형 위에서 드래그하거나 시간을 직접 입력하면 더 정밀하게 고를 수 있어요.</p>
+    <p>‘전체’를 누르면 선택이 풀려요. 구간을 골라도 저장할 때는 파일 전체를 처리해요.</p>
+  </section>
+  <section><h2>개인 모델</h2>
+    <p>시작 화면에서 ‘개인 모델 만들기’를 누르거나 설정의 ‘개인 모델’에서 시작하세요. 같은 마이크로 목소리와 키보드 소리를 각각 6초 이상 녹음한 뒤 ‘녹음 완료’를 누르세요. ‘적용 전 비교’를 누르고 말하면서 키보드를 쳐 보세요. 같은 녹음으로 원본과 기본 모델, 개인 모델을 비교할 수 있어요. 비교할 때는 ‘바꾸기’ 모드를 써요. OBS에는 방송이나 녹화를 마치고 다시 시작하면 반영돼요.</p>
+  </section>
+  <section><h2>키보드 소리</h2>
+    <p>‘바꾸기’는 원래 키보드 소리를 줄이고 다른 리듬의 키보드 소리를 넣어요. ‘줄이기’는 새로 넣는 소리를 더 작게 들려줘요. 두 모드 모두 원래 소리가 일부 남을 수 있어요.</p>
+  </section>
+  <section><h2>영상 미리보기</h2>
+    <p>저장하기 전에 선택한 구간을 편집한 소리와 함께 영상으로 확인해요. 10초씩 앞뒤로 이동할 수 있어요.</p>
+  </section>
+  <section><h2>저장할 소리</h2>
+    <p>기본으로 편집한 마이크와 선택한 배경음을 한 트랙으로 합쳐요. MKV에서 편집용 트랙도 저장하면 선택한 배경음의 원본이 파일에 남아요.</p>
+    <p>‘함께 저장할 소리’에서도 시간 막대를 드래그하면 여러 트랙의 같은 부분을 들어볼 수 있어요. 원래 마이크가 섞인 트랙을 함께 저장하면 타건음도 다시 들어가요. 전체 구간을 검사해도 겹친 소리를 놓칠 수 있어요. 확신이 없으면 마이크만 저장하세요. 원본 파일은 그대로 남아요.</p>
+  </section>
+  <section><h2 class="compareLabel">상세 비교</h2>
+    <p>스페이스바로 재생하고 A와 B를 눌러 두 소리를 번갈아 들어보세요. 파형과 주파수는 재생 위치에 맞춰 최대 10초씩 바뀌어요.</p>
+    <p>‘처리 후’는 지금 설정으로 만든 소리예요. ‘저장본’은 실제로 저장한 파일에서 가져와요. 게임 소리도 함께 골랐다면 양쪽에 모두 들려요.</p>
+    <p>RMS는 화면에 보이는 구간의 소리 크기를, 피크는 가장 큰 순간의 값을 나타내요. 표의 차이는 B에서 A를 뺀 값이에요. 목소리와 배경음도 포함돼요.</p>
+  </section>
+  <section><h2>저장</h2>
+    <p>‘영상’을 고르면 MKV, MP4, MOV로 저장할 수 있어요. 첫 번째 영상 트랙과 선택한 소리만 저장하고 자막은 제외해요. MP4나 MOV로 저장할 수 없는 영상은 MKV로 저장해 주세요.</p>
+    <p>소리만 필요하면 ‘오디오’를 선택하고 M4A, MP3, WAV, FLAC 중에서 고르세요.</p>
+    <p>원래 키보드 소리가 남을 수 있고 화면에 나온 글자는 그대로 보여요. 올리기 전에 한 번 더 확인해 주세요.</p>
+  </section>
+  <section><h2>최근 작업</h2>
+    <p>이 기기에 최근 작업 50개의 파일 위치와 설정을 저장해요. 목록에서 파일을 고르면 저장할 때 쓰던 설정으로 다시 열려요.</p>
+  </section>
+  <span class="about">Keyveil 0.6.15 Preview</span>
+</dialog>
+</body></html>

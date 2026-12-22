@@ -1,0 +1,23 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Keyveil",
+        "width": 1080,
+        "height": 700,
+        "minWidth": 740,
+        "minHeight": 500,
+        "center": true,
+        "visible": false,
+        "label": "main",
+        "dragDropEnabled": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 18,
+          "y": 29
+        }
+      }
+    ]
+  }
+}

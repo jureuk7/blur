@@ -1,0 +1,39 @@
+/* Keep the text readable in both themes. Tint the surface, not the copy.
+   These IDs retain their original live regions and hidden/empty behaviour. */
+:is(#setupError,#exampleError,#modelError,.sampleError,#personalNotice,
+    #inputMessage:is([data-error],[data-detected]),#micListStatus,
+    #compareErrorText,#videoErrorText,:where(#signal.unavailable) #waveInfo,
+    :where(#trackReview:has(#reviewProgress[hidden])) #reviewStatus):not(:empty){
+  color:var(--ink);background:var(--status-error);border-radius:var(--radius);
+  padding:6px 10px;max-width:100%;min-width:0;overflow-wrap:anywhere
+}
+#personalNotice:not([data-error]):not(:empty),#inputMessage[data-detected]:not(:empty){
+  background:var(--status-success)
+}
+:is(#exampleError,#personalNotice,#modelError,.sampleError,#inputMessage){
+  width:fit-content;max-width:100%
+}
+#exampleError,.sampleError,#modelError{margin-inline:auto}
+#modelError{align-self:center}
+#inputMessage[data-detected]:not(:empty){padding:3px 9px}
+#feedback:is(.success,.error) #message:not(:empty),
+.reviewItem[data-kind=overlap] label>span>span{
+  display:inline-block;width:fit-content;max-width:100%;vertical-align:middle;
+  color:var(--ink);background:var(--status-error);border-radius:6px;
+  padding:2px 7px;overflow-wrap:anywhere
+}
+#feedback.success #message:not(:empty){background:var(--status-success)}
+#feedback:is(.success,.error) #detail:not(:empty){margin-top:3px}
+.reviewItem[data-kind=overlap] label>span{gap:3px}
+.reviewItem[data-kind=overlap] label>span>span{padding-block:1px;word-break:keep-all}
+
+/* Destructive menu actions use the same subtle surface. Keep the focus ring. */
+#historyMenu #historyRemove,#personalRemove{
+  color:var(--ink);background:var(--status-error)
+}
+#historyMenu #historyRemove:is(:hover,:focus-visible),#personalRemove:enabled:hover{
+  background:var(--status-error-hover)
+}
+:root:not([data-input=pointer]) #historyMenu #historyRemove:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#historyRemove svg{color:var(--danger)}
+#personalRemove:disabled{opacity:.55}
