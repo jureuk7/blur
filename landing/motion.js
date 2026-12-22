@@ -191,8 +191,6 @@
         ],
         "ease-out",
       );
-      rise(find(".verify-panel p"), 5.6, 9);
-      rise(find("#verify"), 6.5, 10);
     }
   }
   function reset(root) {

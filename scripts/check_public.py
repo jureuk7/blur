@@ -33,7 +33,12 @@ def inspect(path, data):
         return hashlib.sha256(data).hexdigest() == BINARY[path]
     name = Path(path)
     if name.name not in {".gitignore", "LICENSE", "LICENSE-MIT", "LICENSE-APACHE"}:
-        if name.suffix[1:] not in TEXT or name.name.startswith(".env"):
+        workflows = {
+            ".github/workflows/check.yml",
+            ".github/workflows/release.yml",
+            ".github/actionlint.yaml",
+        }
+        if (name.suffix[1:] not in TEXT and path not in workflows) or name.name.startswith(".env"):
             return False
     try:
         data.decode("utf-8")

@@ -448,12 +448,11 @@ initPlayer().catch(() => {
   play.disabled = true;
 });
 $("#sources").onclick = () => $("#credits").showModal();
-document.querySelectorAll("dialog").forEach((dialog) => {
-  dialog.onclick = (e) => {
-    if (e.target === dialog) dialog.close();
-  };
-  dialog.querySelector(".dismiss").onclick = () => dialog.close();
-});
+const credits = $("#credits");
+credits.onclick = (e) => {
+  if (e.target === credits) credits.close();
+};
+credits.querySelector(".dismiss").onclick = () => credits.close();
 const menu = $("#menu");
 menu.onclick = () => {
   let open = $("nav").classList.toggle("open");

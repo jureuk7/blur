@@ -2,7 +2,7 @@
 
 Node.js 24에서 `npm ci` 후 `npm run dev`로 실행합니다. 배포 루트는 이 폴더입니다. `SITE_URL`에 실제 공개 origin(예시 `https://blur.example.org`)을 설정한 뒤 `npm run build`, `npm start` 순으로 실행합니다. Vercel에서는 별도 설정이 없으면 VERCEL_PROJECT_PRODUCTION_URL을 사용합니다. 도메인을 지정하지 않으면 canonical과 사이트맵 URL을 생략합니다.
 
-첫 응답 HTML에 한국어 본문과 SoftwareApplication JSON-LD가 들어갑니다. 공유 이미지, robots.txt와 sitemap.xml은 빌드 시 생성됩니다. 설치 파일은 호스팅하지 않습니다. SHA256SUMS.txt는 0.6.17 파일을 가진 사용자의 로컬 대조용입니다.
+첫 응답 HTML에 한국어 본문과 SoftwareApplication JSON-LD가 들어갑니다. 공유 이미지, robots.txt와 sitemap.xml은 빌드 시 생성됩니다. 설치 파일은 호스팅하지 않습니다. 서버의 /api/release가 GitHub 최신 정식 릴리스를 조회합니다. Windows와 macOS 설치본이 모두 올라온 경우에만 다운로드 링크를 표시합니다. 정적 파일 전용 호스팅에서는 이 API를 실행할 수 없습니다.
 
 ## 데모 음원
 
@@ -13,3 +13,7 @@ Node.js 24에서 `npm ci` 후 `npm run dev`로 실행합니다. 배포 루트는
 - demo-0은 기계식 키보드와 한국어 음성, demo-1은 노트북 키보드와 한국어 음성, demo-2는 기계식 타건음만 담습니다.
 
 [Lucide](public/lucide-LICENSE.txt)와 [Pretendard Variable](public/fonts/LICENSE.txt)의 라이선스를 함께 제공합니다.
+
+## 방문 통계
+
+Vercel 운영 배포에서만 Web Analytics를 로드합니다. 방문 URL의 쿼리와 해시를 제거하며, 데모 음성이나 앱 데이터에 대한 커스텀 이벤트는 보내지 않습니다. 로컬과 프리뷰 배포는 통계에서 제외합니다.

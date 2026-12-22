@@ -1,14 +1,25 @@
+import { Downloads, Builds, HeaderDownload, SplitDownload } from "./downloads";
+import Comment from "./comment";
 import Interactions from "./interactions";
 const repo = "https://github.com/jureuk7/blur";
+// Explicit local preview only. Public builds omit participant identities.
+function reviewChannels(): [string, string][] {
+  if (
+    !process.env.BLUR_LOCAL_CHANNELS ||
+    !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.SITE_URL ?? "")
+  )
+    return [];
+  const rows = JSON.parse(process.env.BLUR_LOCAL_CHANNELS);
+  return rows.filter(
+    ([name, url]: [string, string]) =>
+      typeof name === "string" &&
+      new URL(url).origin === "https://www.youtube.com",
+  );
+}
 export default function Home() {
   return (
     <>
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
-        <symbol id="file-check-2" viewBox="0 0 24 24">
-          <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" />
-          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-          <path d="m3 15 2 2 4-4" />
-        </symbol>
         <symbol id="audio-lines" viewBox="0 0 24 24">
           <path d="M2 10v3" />
           <path d="M6 6v11" />
@@ -36,216 +47,230 @@ export default function Home() {
         </symbol>
       </svg>
 
-      <Header />
-      <main>
-        <div className="opening">
-          <canvas aria-hidden="true" id="field"></canvas>
-          <Hero />
-          <Demo />
-        </div>
-        <section className="story wrap">
-          <div className="story-copy">
-            <h2>
-              <span>로그인 화면을 가려도</span>{" "}
-              <span>소리는 마이크에 담겨요</span>
-            </h2>
-            <p>
-              비밀번호를 칠 때 나는 소리만으로도 어떤 키를 눌렀는지 추정될 수
-              있어요. blur는 이 타건음 구간을 감지해 재조합해요.
-            </p>
+      <Downloads>
+        <Header />
+        <main>
+          <div className="opening">
+            <canvas aria-hidden="true" id="field"></canvas>
+            <Hero />
+            <Demo />
           </div>
-          <div className="signal" aria-hidden="true">
-            <div className="mask">
-              <svg viewBox="0 0 24 24">
-                <rect x="4" y="10" width="16" height="12" rx="3" />
-                <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-              </svg>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
+          <section className="story wrap">
+            <div className="story-copy">
+              <h2>
+                <span>로그인 화면을 가려도</span>{" "}
+                <span>소리는 마이크에 담겨요</span>
+              </h2>
+              <p>
+                비밀번호를 칠 때 나는 소리만으로도 어떤 키를 눌렀는지 추정될 수
+                있어요. blur는 이 타건음 구간을 감지해 재조합해요.
+              </p>
             </div>
-            <svg
-              className="trace"
-              viewBox="0 0 360 88"
-              preserveAspectRatio="none"
-            ></svg>
-          </div>
-        </section>
-        <div id="features">
-          <section className="story wrap" id="live">
-            <div className="studio" aria-hidden="true">
-              <div className="mixer">
-                <div className="mixer-head">
+            <div className="signal" aria-hidden="true">
+              <div className="mask">
+                <svg viewBox="0 0 24 24">
+                  <rect x="4" y="10" width="16" height="12" rx="3" />
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+                </svg>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+              <svg
+                className="trace"
+                viewBox="0 0 360 88"
+                preserveAspectRatio="none"
+              ></svg>
+            </div>
+          </section>
+          <div id="features">
+            <section className="story wrap" id="live">
+              <div className="studio" aria-hidden="true">
+                <div className="mixer">
+                  <div className="mixer-head">
+                    <svg className="mic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3" />
+                    </svg>{" "}
+                    Mic/Aux <span>48 kHz</span>
+                  </div>
+                  <div className="meter"></div>
+                  <div className="meter"></div>
+                  <div className="scale">
+                    <span>-60</span>
+                    <span>-50</span>
+                    <span>-40</span>
+                    <span>-30</span>
+                    <span>-20</span>
+                    <span>-10</span>
+                    <span>0</span>
+                  </div>
+                  <div className="filter">
+                    <img data-mark src="/mark-dark.svg" alt="" />
+                    blur
+                    <i>
+                      <b></b>
+                    </i>
+                  </div>
+                </div>
+              </div>
+              <div className="story-copy">
+                <span className="section-name">생방송</span>
+                <h2>
+                  <span>방송 중에도 타건음을</span>{" "}
+                  <span>실시간으로 흐려요</span>
+                </h2>
+                <p>
+                  blur 플러그인을 설치한 뒤 OBS를 다시 켜세요. 오디오를 48 kHz로
+                  맞추고 마이크에 필터를 추가하세요.
+                </p>
+              </div>
+            </section>
+            <section className="story wrap" id="recording">
+              <div className="story-copy">
+                <span className="section-name">녹화 파일</span>
+                <h2>
+                  <span>녹화해 둔 영상도</span>{" "}
+                  <span>마이크 트랙만 바꿔요</span>
+                </h2>
+                <p>
+                  MKV, MP4, MOV 파일에서 마이크 트랙만 골라 처리해요. 게임
+                  소리나 음악이 섞여 변하지 않도록 따로 녹화해 두는 걸 권장해요.
+                </p>
+              </div>
+              <div className="stems">
+                <div>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3" />
+                    </svg>
+                    마이크
+                  </span>
+                  <div className="mini-wave" aria-hidden="true"></div>
+                  <small>blur 적용</small>
+                </div>
+                <div>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 6h8q3 0 4 4l2 8q-1 4-6-2H8q-5 6-6 2l2-8q1-4 4-4Zm-2 5h4m-2-2v4m7-1h.1m2-2h.1" />
+                    </svg>
+                    게임 소리
+                  </span>
+                  <div className="mini-wave" aria-hidden="true"></div>
+                  <small>원본 유지</small>
+                </div>
+                <div>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 17V5l11-2v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0" />
+                    </svg>
+                    배경음악
+                  </span>
+                  <div className="mini-wave" aria-hidden="true"></div>
+                  <small>원본 유지</small>
+                </div>
+              </div>
+            </section>
+            <section className="story wrap" id="personal">
+              <div className="personal-art" aria-hidden="true">
+                <div className="model">
                   <svg className="mic" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3" />
-                  </svg>{" "}
-                  Mic/Aux <span>48 kHz</span>
-                </div>
-                <div className="meter"></div>
-                <div className="meter"></div>
-                <div className="scale">
-                  <span>-60</span>
-                  <span>-50</span>
-                  <span>-40</span>
-                  <span>-30</span>
-                  <span>-20</span>
-                  <span>-10</span>
-                  <span>0</span>
-                </div>
-                <div className="filter">
-                  <img data-mark src="/mark-dark.svg" alt="" />
-                  blur
-                  <i>
-                    <b></b>
-                  </i>
+                  </svg>
+                  <div className="mini-wave"></div>
+                  <svg className="keys" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8" />
+                  </svg>
                 </div>
               </div>
-            </div>
-            <div className="story-copy">
-              <span className="section-name">생방송</span>
-              <h2>
-                <span>방송 중에도 타건음을</span> <span>실시간으로 흐려요</span>
-              </h2>
-              <p>
-                blur 플러그인을 설치한 뒤 OBS를 다시 켜세요. 오디오를 48 kHz로
-                맞추고 마이크에 필터를 추가하세요.
-              </p>
-            </div>
-          </section>
-          <section className="story wrap" id="recording">
-            <div className="story-copy">
-              <span className="section-name">녹화 파일</span>
-              <h2>
-                <span>녹화해 둔 영상도</span> <span>마이크 트랙만 바꿔요</span>
-              </h2>
-              <p>
-                MKV, MP4, MOV 파일에서 마이크 트랙만 골라 처리해요. 게임 소리나
-                음악이 섞여 변하지 않도록 따로 녹화해 두는 걸 권장해요.
-              </p>
-            </div>
-            <div className="stems">
+              <div className="story-copy">
+                <span className="section-name">개인 모델</span>
+                <h2>
+                  <span>내 키보드에 맞춰</span> <span>직접 만들어요</span>
+                </h2>
+                <p>
+                  평소 환경에서 말소리와 타건음을 따로 녹음해 나만의 모델로
+                  등록해요. 바로 적용하지 않고 전후 소리를 먼저 비교해 볼 수
+                  있어요.
+                </p>
+              </div>
+            </section>
+          </div>
+          <Security />
+          <div className="wrap">
+            <section id="faq" className="section">
+              <h2>자주 묻는 질문</h2>
               <div>
-                <span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3" />
-                  </svg>
-                  마이크
-                </span>
-                <div className="mini-wave" aria-hidden="true"></div>
-                <small>blur 적용</small>
+                <details>
+                  <summary>음성이나 녹화 파일이 외부로 전송되나요?</summary>
+                  <p>
+                    blur가 다루는 음성과 파일은 외부 전송 없이 내 컴퓨터
+                    안에서만 처리해요. OBS 송출은 별도예요.
+                  </p>
+                </details>
+                <details>
+                  <summary>입력 내용을 완전히 차단할 수 있나요?</summary>
+                  <p>
+                    완전한 차단이나 음질 무손상을 보장하지는 않아요. 타건음을
+                    감지해 재조합함으로써 소리만으로 입력을 추측하기 어렵게 돕는
+                    보조 도구로 활용해 주세요.
+                  </p>
+                </details>
+                <details>
+                  <summary>
+                    게임 소리나 음악이 함께 들어간 트랙에도 쓸 수 있나요?
+                  </summary>
+                  <p>
+                    마이크 트랙만 따로 분리해 적용하는 것을 권장해요. 게임
+                    소리나 배경음악이 섞여 있으면 타건음 감지 정확도가
+                    낮아지거나 소리가 부자연스러워질 수 있어요.
+                  </p>
+                </details>
+                <details>
+                  <summary>
+                    Windows에 설치할 때 왜 추가 다운로드가 필요한가요?
+                  </summary>
+                  <p>
+                    앱 화면을 띄우거나 파일을 편집하는 데 필요한 프로그램이
+                    없으면 설치 중에 함께 내려받을 수 있어요.
+                  </p>
+                </details>
+                <details>
+                  <summary>OBS에는 어떻게 설치하나요?</summary>
+                  <p>
+                    blur 앱에서 플러그인을 설치한 뒤 OBS를 다시 실행해 주세요.
+                    오디오 설정을 48 kHz로 맞추고 마이크의 필터 목록에서 설치한
+                    플러그인을 선택하세요.
+                  </p>
+                </details>
               </div>
-              <div>
-                <span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 6h8q3 0 4 4l2 8q-1 4-6-2H8q-5 6-6 2l2-8q1-4 4-4Zm-2 5h4m-2-2v4m7-1h.1m2-2h.1" />
-                  </svg>
-                  게임 소리
-                </span>
-                <div className="mini-wave" aria-hidden="true"></div>
-                <small>원본 유지</small>
-              </div>
-              <div>
-                <span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 17V5l11-2v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0" />
-                  </svg>
-                  배경음악
-                </span>
-                <div className="mini-wave" aria-hidden="true"></div>
-                <small>원본 유지</small>
-              </div>
-            </div>
+            </section>
+          </div>
+          <section className="final">
+            <img src="/mark.svg" alt="" />
+            <h2>내 컴퓨터에 맞는 버전 받기</h2>
+            <Builds />
+            <a className="security-link" href="#security">
+              로컬 처리와 보안
+            </a>
           </section>
-          <section className="story wrap" id="personal">
-            <div className="personal-art" aria-hidden="true">
-              <div className="model">
-                <svg className="mic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3" />
-                </svg>
-                <div className="mini-wave"></div>
-                <svg className="keys" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8" />
-                </svg>
-              </div>
-            </div>
-            <div className="story-copy">
-              <span className="section-name">개인 모델</span>
-              <h2>
-                <span>내 키보드에 맞춰</span> <span>직접 만들어요</span>
-              </h2>
-              <p>
-                평소 환경에서 말소리와 타건음을 따로 녹음해 나만의 모델로
-                등록해요. 바로 적용하지 않고 전후 소리를 먼저 비교해 볼 수
-                있어요.
-              </p>
-            </div>
-          </section>
-        </div>
-        <Security />
-        <div className="wrap">
-          <section id="faq" className="section">
-            <h2>자주 묻는 질문</h2>
-            <div>
-              <details>
-                <summary>음성이나 녹화 파일이 외부로 전송되나요?</summary>
-                <p>
-                  blur가 다루는 음성과 파일은 외부 전송 없이 내 컴퓨터 안에서만
-                  처리해요. OBS 송출은 별도예요.
-                </p>
-              </details>
-              <details>
-                <summary>입력 내용을 완전히 차단할 수 있나요?</summary>
-                <p>
-                  완전한 차단이나 음질 무손상을 보장하지는 않아요. 타건음을
-                  감지해 재조합함으로써 소리만으로 입력을 추측하기 어렵게 돕는
-                  보조 도구로 활용해 주세요.
-                </p>
-              </details>
-              <details>
-                <summary>
-                  게임 소리나 음악이 함께 들어간 트랙에도 쓸 수 있나요?
-                </summary>
-                <p>
-                  마이크 트랙만 따로 분리해 적용하는 것을 권장해요. 게임 소리나
-                  배경음악이 섞여 있으면 타건음 감지 정확도가 낮아지거나 소리가
-                  부자연스러워질 수 있어요.
-                </p>
-              </details>
-              <details>
-                <summary>OBS에는 어떻게 설치하나요?</summary>
-                <p>
-                  blur 앱에서 플러그인을 설치한 뒤 OBS를 다시 실행해 주세요.
-                  오디오 설정을 48 kHz로 맞추고 마이크의 필터 목록에서 설치한
-                  플러그인을 선택하세요.
-                </p>
-              </details>
-            </div>
-          </section>
-        </div>
-        <section className="final">
-          <img src="/mark.svg" alt="" />
-          <h2>blur</h2>
-          <a className="primary" href={repo}>
-            GitHub
-          </a>
-          <a className="security-link" href="#security">
-            로컬 처리와 보안
-          </a>
-        </section>
-      </main>
-      <footer className="wrap">
+        </main>
+      </Downloads>
+      <footer className="wrap" id="footer">
         <a href="#home" className="logo" aria-label="blur 홈">
           <img src="/logo.svg" alt="blur" />
         </a>
-        <button id="sources" aria-haspopup="dialog" aria-controls="credits">
-          음원 출처
-        </button>
+        <div className="footer-links">
+          <Comment channels={reviewChannels()} />
+          <button id="sources" aria-haspopup="dialog" aria-controls="credits">
+            음원 출처
+          </button>
+        </div>
       </footer>
       <Credits />
       <Interactions />
@@ -264,9 +289,24 @@ function Header() {
         <a href="#security">보안</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <a className="small" href={repo}>
-        GitHub
-      </a>
+      <div className="header-tools">
+        <HeaderDownload />
+        <a
+          className="github"
+          href={repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub 열기"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.38-3.91-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.74.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.13-.12-.3-.51-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.24 2.78.12 3.08.74.82 1.2 1.86 1.2 3.13 0 4.47-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.21c0 .31.21.67.8.55A11.6 11.6 0 0 0 12 .7Z"
+            />
+          </svg>
+        </a>
+      </div>
       <button
         id="menu"
         aria-label="메뉴"
@@ -313,9 +353,7 @@ function Hero() {
         OBS 생방송과 녹화 파일 모두에서 쓸 수 있어요.
       </p>
       <div className="actions">
-        <a className="primary" href={repo}>
-          GitHub
-        </a>
+        <SplitDownload />
         <a href="#demo" className="secondary">
           <svg className="headphones" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2z" />
@@ -445,12 +483,8 @@ function Security() {
               <span>음성과 파일은</span> <span>내 컴퓨터에서 처리해요</span>
             </h2>
             <p>
-              외부 서버로 보내지 않고 기기 안에서만 동작해요. OBS 송출은
-              별도이며, 만든 개인 모델은 앱에서 언제든 지울 수 있어요.
-            </p>
-            <p>
-              Windows 설치 중에는 WebView2나 파일 편집 도구를 내려받을 수
-              있어요.
+              blur는 마이크 소리나 녹화 파일을 서버로 보내지 않아요. 직접 만든
+              개인 모델도 앱에서 언제든 지울 수 있어요.
             </p>
           </div>
           <div className="privacy-art" aria-hidden="true">
@@ -466,28 +500,6 @@ function Security() {
             </div>
             <div className="mini-wave"></div>
           </div>
-        </div>
-        <div className="verify-panel">
-          <p>
-            파일을 서버로 올리지 않고 브라우저에서 대조해요. 파일이 일치해도
-            배포 파일과 같다는 뜻일 뿐, 악성코드 검사나 서명을 대신하지는
-            않아요.
-          </p>
-          <input type="file" id="installer" accept=".exe,.zip" hidden />
-          <button id="verify">
-            <svg aria-hidden="true">
-              <use href="#file-check-2" />
-            </svg>
-            설치 파일 SHA-256 확인
-          </button>
-          <div
-            role="status"
-            id="verification"
-            data-pending="파일을 확인하고 있어요."
-            data-same="배포된 설치 파일과 일치해요."
-            data-different="배포 파일과 달라요. 파일을 다시 받아 주세요."
-            data-unavailable="파일을 확인하지 못했어요. 다시 시도해 주세요."
-          ></div>
         </div>
       </div>
     </section>

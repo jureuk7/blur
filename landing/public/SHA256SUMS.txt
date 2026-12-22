@@ -1,2 +1,0 @@
-ee84acbeadf206150f17ea5266939a6beceb2fad3f14f534f2b8288b5f892405  Keyveil-Setup-0.6.17-x64.exe
-3c1bc4c707306464cbc4ccad76e2c10f92f1b2c3f032210dfc5e8a1795f17291  Keyveil-0.6.17-preview-macOS-arm64.zip

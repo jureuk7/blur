@@ -10,7 +10,11 @@ OBS 생방송과 녹화 파일에서 키보드 소리를 감지하고 재조합�
 | [landing](landing/) | Next.js 웹사이트와 공개 음원으로 만든 비교 데모 |
 | [scripts](scripts/) | 커밋 전 공개 파일 검사 |
 
-## 실행
+## 다운로드
+
+[Windows x64와 Mac Apple Silicon용 최신 버전](https://github.com/jureuk7/blur/releases/latest)을 받을 수 있습니다. 앱과 OBS 필터에는 Keyveil이라는 이름이 표시됩니다.
+
+## 웹사이트 실행
 
 ```sh
 cd landing

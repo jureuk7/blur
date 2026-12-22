@@ -1,0 +1,30 @@
+name: Publish blur
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+concurrency:
+  group: blur-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'jureuk7/blur' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    # Dedicated ephemeral, isolated Apple Silicon builder. Never run PRs here.
+    environment: blur-release
+    runs-on: [self-hosted, macOS, ARM64, blur-release]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build both Tauri apps, verify package contents and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B scripts/release.py --builder "${BLUR_BUILDER:?}" \
+            --nsis "${BLUR_NSIS:?}" --output "$RUNNER_TEMP/blur-output" --publish

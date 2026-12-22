@@ -1,3 +1,4 @@
+import PageAnalytics from "./analytics";
 import type { Metadata } from "next";
 import { site, title, description } from "./site";
 import "./style.css";
@@ -38,6 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }}
         />
         {children}
+        {process.env.VERCEL_ENV === "production" && <PageAnalytics />}
       </body>
     </html>
   );

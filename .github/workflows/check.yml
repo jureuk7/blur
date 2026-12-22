@@ -1,0 +1,35 @@
+name: Check public build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect tracked files
+        run: python3 scripts/check_public.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+      - run: npm ci
+        working-directory: landing
+      - run: npm run build
+        working-directory: landing
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          VERCEL_ENV: production
+          SITE_URL: https://example.org
+      - name: Verify Rust manifests
+        run: |
+          for crate in model5/engine win6/app win6/media win6/plugin; do
+            cargo metadata --no-deps --locked --format-version 1 --manifest-path "app/$crate/Cargo.toml" >/dev/null
+          done
