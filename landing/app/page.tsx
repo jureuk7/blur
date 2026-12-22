@@ -2,20 +2,11 @@ import { Downloads, Builds, HeaderDownload, SplitDownload } from "./downloads";
 import Comment from "./comment";
 import Interactions from "./interactions";
 const repo = "https://github.com/jureuk7/blur";
-// Explicit local preview only. Public builds omit participant identities.
-function reviewChannels(): [string, string][] {
-  if (
-    !process.env.BLUR_LOCAL_CHANNELS ||
-    !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.SITE_URL ?? "")
-  )
-    return [];
-  const rows = JSON.parse(process.env.BLUR_LOCAL_CHANNELS);
-  return rows.filter(
-    ([name, url]: [string, string]) =>
-      typeof name === "string" &&
-      new URL(url).origin === "https://www.youtube.com",
-  );
-}
+const acknowledgements: [string, string][] = [
+  ["세유", "https://www.youtube.com/@Settuser"],
+  ["착한서준", "https://www.youtube.com/channel/UC_ZAyQayR74ZhUrcv73DBEQ"],
+];
+
 export default function Home() {
   return (
     <>
@@ -266,7 +257,7 @@ export default function Home() {
           <img src="/logo.svg" alt="blur" />
         </a>
         <div className="footer-links">
-          <Comment channels={reviewChannels()} />
+          <Comment channels={acknowledgements} />
           <button id="sources" aria-haspopup="dialog" aria-controls="credits">
             음원 출처
           </button>
