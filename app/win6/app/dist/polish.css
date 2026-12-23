@@ -21,10 +21,12 @@
     position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
     gap:var(--segment-gap);padding:var(--segment-gap)
   }
-  .segments:has(>label:nth-child(3)){--segment-count:3}
+  .segments:has(>label:nth-child(3)),
+  .compareSwitch:has(>button:nth-child(3):not([hidden])){--segment-count:3}
   .segments:has(>label:nth-child(2)>input:checked),
   .compareSwitch:has(>button:nth-child(2)[aria-pressed=true]){--segment-index:1}
-  .segments:has(>label:nth-child(3)>input:checked){--segment-index:2}
+  .segments:has(>label:nth-child(3)>input:checked),
+  .compareSwitch:has(>button:nth-child(3):not([hidden])[aria-pressed=true]){--segment-index:2}
   .segments::before,.compareSwitch::before{
     content:"";position:absolute;z-index:-1;pointer-events:none;
     inset:var(--segment-gap) auto var(--segment-gap) var(--segment-gap);

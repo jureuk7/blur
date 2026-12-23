@@ -1,6 +1,6 @@
 # 데스크톱 앱과 OBS 필터
 
-0.6.18의 검토용 소스입니다. 기존 파일 경로, 앱 식별자와 프로젝트 이름(Keyveil, ReplayGuard)을 유지했습니다.
+0.6.19의 검토용 소스입니다. 기존 파일 경로, 앱 식별자와 프로젝트 이름(Keyveil, ReplayGuard)을 유지했습니다.
 
 - [win6/app](win6/app/)에 Tauri 앱과 직접 작성한 UI 소스(`dist/`)가 있습니다.
 - [win6/media](win6/media/)는 트랙 분석, 구간 비교, 내보내기를 담당합니다.
