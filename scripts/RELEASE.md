@@ -2,6 +2,10 @@
 
 태그는 `v숫자.숫자.숫자` 형식으로 사용합니다. GitHub가 생성하는 소스 압축본에는 태그가 가리키는 전체 커밋이 포함됩니다. 공개 전 `python3 scripts/check_public.py`로 인덱스를 검사하고 참가자 정보가 없는지 직접 검토하세요.
 
+## 변경 사항
+
+배포 전에 해당 태그의 변경 내용을 `scripts/changes/v버전.md`에 짧은 한국어 목록으로 작성해 커밋합니다. 예를 들어 `scripts/changes/v0.6.19.md`를 참고하세요. 다운로드 링크와 변경 사항 제목은 자동으로 붙습니다. 해당 버전의 파일이 없거나 비어 있으면 공개 빌드를 시작하지 않습니다.
+
 ## 로컬 실행
 
 이미 구성한 비공개 Apple Silicon 빌드 환경에서 저장소 루트를 기준으로 실행합니다. Python 3.11 이상, git, gh, Rust, Xcode 도구, OBS, FFmpeg, 7z를 사용합니다. BLUR_BUILDER에는 공개 app과 일치하는 소스, 승인된 공통 모델, OBS SDK, win6의 교차 컴파일 도구와 패키저, 필수 고지문, WebView2 SDK가 필요합니다. BLUR_NSIS는 run-makensis와 검증된 MicrosoftEdgeWebview2Setup.exe가 있는 폴더입니다. 두 경로는 저장소 외부에 두세요. 원본 녹음, 참가자 명단, 개인 모델은 필요 없습니다.

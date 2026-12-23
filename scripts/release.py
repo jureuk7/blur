@@ -196,6 +196,7 @@ def main():
     if os.getenv("GITHUB_REF_TYPE") == "tag":
         check(os.environ["GITHUB_REF_NAME"] == tag, "Tag and app version differ")
     if args.publish:
+        notes = release_notes(tag)
         check(not args.pack_only, "Publish requires a fresh build")
         check(
             not output(
@@ -273,20 +274,23 @@ def main():
     )
     print(sums.read_text())
     if args.publish:
-        publish(tag, version, head, dest)
+        publish(tag, version, head, dest, notes)
 
 
 def release_notes(tag):
+    path = f"scripts/changes/{tag}.md"
+    changes = output("git", "show", f"HEAD:{path}")
+    check(changes, f"Add release notes to {path}")
     base = f"https://github.com/{REPO}/releases/download/{tag}"
     return (
         f"- [Windows x64 다운로드 (.exe)]({base}/{WIN})\n"
-        f"- [Mac Apple Silicon 다운로드 (.zip)]({base}/{MAC})"
+        f"- [Mac Apple Silicon 다운로드 (.zip)]({base}/{MAC})\n\n"
+        f"## 변경 사항\n\n{changes}"
     )
 
 
-def publish(tag, version, head, dest):
+def publish(tag, version, head, dest, notes):
     sums = dest / "SHA256SUMS.txt"
-    notes = release_notes(tag)
     run(
         "gh",
         "release",
