@@ -12,7 +12,7 @@ Node.js 24에서 `npm ci` 후 `npm run dev`로 실행합니다. 배포 루트는
 - 기계식 키보드는 [Nmb910](https://freesound.org/people/Nmb910/sounds/234923/), 노트북 키보드는 [BigKahuna360](https://freesound.org/people/BigKahuna360/sounds/155570/)의 [CC0](https://creativecommons.org/publicdomain/zero/1.0/) 자료입니다.
 - demo-0은 기계식 키보드와 한국어 음성, demo-1은 노트북 키보드와 한국어 음성, demo-2는 기계식 타건음만 담습니다.
 
-[Lucide](public/lucide-LICENSE.txt)와 [Pretendard Variable](public/fonts/LICENSE.txt)의 라이선스를 함께 제공합니다.
+[Lucide](public/lucide-LICENSE.txt)와 [Interlude Variable](public/fonts/Interlude-LICENSE.txt)의 라이선스를 함께 제공합니다.
 
 ## 방문 통계
 

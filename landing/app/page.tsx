@@ -53,8 +53,11 @@ export default function Home() {
                 <span>소리는 마이크에 담겨요</span>
               </h2>
               <p>
-                비밀번호를 칠 때 나는 소리만으로도 어떤 키를 눌렀는지 추정될 수
-                있어요. blur는 이 타건음 구간을 감지해 재조합해요.
+                <span>AI가 키보드 소리로 입력 내용을 짐작할 수 있어요.</span>{" "}
+                <span>
+                  blur는 타건음을 찾아 재조합해 어떤 키를 눌렀는지 알아내기
+                  어렵게 해요.
+                </span>
               </p>
             </div>
             <div className="signal" aria-hidden="true">
@@ -104,6 +107,7 @@ export default function Home() {
                   <div className="filter">
                     <img data-mark src="/mark-dark.svg" alt="" />
                     blur
+                    <div className="mini-wave"></div>
                     <i>
                       <b></b>
                     </i>
@@ -117,8 +121,11 @@ export default function Home() {
                   <span>실시간으로 흐려요</span>
                 </h2>
                 <p>
-                  blur 플러그인을 설치한 뒤 OBS를 다시 켜세요. 오디오를 48 kHz로
-                  맞추고 마이크에 필터를 추가하세요.
+                  <span>타자를 칠 때마다 마이크를 끄면 말소리도 끊겨요.</span>{" "}
+                  <span>
+                    OBS에서 blur 필터를 켜 두면 Rust 엔진이 마이크 소리를 0.01초
+                    단위로 처리해요.
+                  </span>
                 </p>
               </div>
             </section>
@@ -130,8 +137,13 @@ export default function Home() {
                   <span>마이크 트랙만 바꿔요</span>
                 </h2>
                 <p>
-                  MKV, MP4, MOV 파일에서 마이크 트랙만 골라 처리해요. 게임
-                  소리나 음악이 섞여 변하지 않도록 따로 녹화해 두는 걸 권장해요.
+                  <span>
+                    긴 영상에서 키보드를 친 순간을 일일이 찾기는 어려워요.
+                  </span>{" "}
+                  <span>
+                    마이크 트랙만 고르면 blur가 타건음을 찾아 바꾸고, 따로
+                    녹음한 게임 소리와 음악은 그대로 둬요.
+                  </span>
                 </p>
               </div>
               <div className="stems">
@@ -185,9 +197,11 @@ export default function Home() {
                   <span>내 키보드에 맞춰</span> <span>직접 만들어요</span>
                 </h2>
                 <p>
-                  평소 환경에서 말소리와 타건음을 따로 녹음해 나만의 모델로
-                  등록해요. 바로 적용하지 않고 전후 소리를 먼저 비교해 볼 수
-                  있어요.
+                  <span>같은 키보드도 마이크 위치에 따라 다르게 들려요.</span>{" "}
+                  <span>
+                    평소 쓰는 마이크로 목소리와 키보드 소리를 따로 녹음하면 내
+                    환경에 맞는 모델을 만들 수 있어요.
+                  </span>
                 </p>
               </div>
             </section>
@@ -242,7 +256,7 @@ export default function Home() {
               </div>
             </section>
           </div>
-          <section className="final">
+          <section className="final" id="downloads">
             <img src="/mark.svg" alt="" />
             <h2>내 컴퓨터에 맞는 버전 받기</h2>
             <Builds />
@@ -253,14 +267,42 @@ export default function Home() {
         </main>
       </Downloads>
       <footer className="wrap" id="footer">
-        <a href="#home" className="logo" aria-label="blur 홈">
-          <img src="/logo.svg" alt="blur" />
-        </a>
-        <div className="footer-links">
-          <Comment channels={acknowledgements} />
-          <button id="sources" aria-haspopup="dialog" aria-controls="credits">
-            음원 출처
-          </button>
+        <div className="footer-main">
+          <div className="footer-brand">
+            <a href="#home" className="logo" aria-label="blur 홈">
+              <img src="/logo.svg" alt="blur" />
+            </a>
+            <p>생방송과 다시보기를 위한 키보드 소리 필터</p>
+          </div>
+          <div className="footer-nav" role="navigation" aria-label="하단 메뉴">
+            <div>
+              <h3>기능</h3>
+              <a href="#live">생방송</a>
+              <a href="#recording">녹화 파일</a>
+              <a href="#personal">개인 모델</a>
+            </div>
+            <div>
+              <h3>안내</h3>
+              <a href="#demo">직접 들어보기</a>
+              <a href="#security">로컬 처리와 보안</a>
+              <a href="#faq">자주 묻는 질문</a>
+            </div>
+            <div>
+              <h3>다운로드</h3>
+              <a href="#downloads">데스크톱 앱</a>
+              <a href={`${repo}/releases`}>업데이트 내역</a>
+              <a href={repo}>GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <small>© {new Date().getFullYear()} blur</small>
+          <div className="footer-links">
+            <Comment channels={acknowledgements} />
+            <button id="sources" aria-haspopup="dialog" aria-controls="credits">
+              음원 출처
+            </button>
+          </div>
         </div>
       </footer>
       <Credits />
@@ -314,6 +356,10 @@ function Header() {
 function Hero() {
   return (
     <section className="hero wrap">
+      <div className="backer">
+        <span>Backed by</span>
+        <img src="/algorix.svg" alt="Algorix" width="80" height="24" />
+      </div>
       <h1 aria-label="이제 다시보기도 한결 마음 편히 올리세요">
         <span className="phrase">
           <span>이제</span>{" "}
@@ -474,8 +520,11 @@ function Security() {
               <span>음성과 파일은</span> <span>내 컴퓨터에서 처리해요</span>
             </h2>
             <p>
-              blur는 마이크 소리나 녹화 파일을 서버로 보내지 않아요. 직접 만든
-              개인 모델도 앱에서 언제든 지울 수 있어요.
+              <span>미공개 영상을 외부에 올리기 부담스러우신가요?</span>{" "}
+              <span>
+                blur는 음성과 파일을 서버로 보내지 않아요. 개인 모델도 앱에서
+                언제든 지울 수 있어요.
+              </span>
             </p>
           </div>
           <div className="privacy-art" aria-hidden="true">

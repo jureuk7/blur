@@ -79,7 +79,7 @@ export default function Comment({
           setOpen(true);
         }}
       >
-        코멘트
+        개발자 코멘트
       </button>
       <dialog
         id="comment"

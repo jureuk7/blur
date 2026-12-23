@@ -472,7 +472,11 @@ document.addEventListener("keydown", (e) => {
 });
 // Vary the spacing and envelope of the illustrative tracks, separate from the PCM player.
 document.querySelectorAll(".mini-wave").forEach((el, i) => {
-  const count = el.closest(".privacy-art") ? 40 : 67;
+  const count = el.closest(".filter")
+    ? 23
+    : el.closest(".privacy-art")
+      ? 40
+      : 67;
   for (let j = 0; j < count; j++) {
     const x = j / count;
     const envelope = Math.sin(Math.PI * x) ** 0.55;

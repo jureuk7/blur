@@ -1,10 +1,5 @@
-@font-face {
-  font-family: "Pretendard Variable";
-  src: url("/fonts/PretendardVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+@import "interlude-ui/css/dynamic-subset";
+
 :root {
   --ink: #191824;
   --sub: #646370;
@@ -13,7 +8,7 @@
   --gap: clamp(18px, 5vw, 84px);
   --section: clamp(84px, 9.6vw, 152px);
   --font:
-    "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+    "Interlude Variable", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font: 16px/1.6 var(--font);
   letter-spacing: -0.03em;
@@ -101,7 +96,7 @@ nav,
 .demofoot,
 .volume,
 .tip,
-footer,
+.footer-bottom,
 .filter,
 .mixer-head,
 .model {
@@ -198,6 +193,17 @@ summary:hover,
 }
 .hero {
   text-align: center;
+}
+.backer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: clamp(14px, 1.5vw, 22px);
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 .hero h1 {
   font-size: clamp(52px, 5.15vw, 80px);
@@ -516,7 +522,7 @@ h3 {
 .filter img {
   width: 22px;
 }
-.filter i {
+.filter > i {
   margin-left: auto;
   background: #7662d2;
   width: 32px;
@@ -524,7 +530,7 @@ h3 {
   border-radius: 30px;
   position: relative;
 }
-.filter i b {
+.filter > i b {
   position: absolute;
   right: 3px;
   top: 3px;
@@ -544,6 +550,19 @@ h3 {
   border-radius: 12px;
   background: currentColor;
   width: 2px;
+}
+.filter .mini-wave {
+  color: #b7a7ff;
+  height: 24px;
+  max-width: 108px;
+  min-width: 0;
+  margin-inline: auto;
+}
+.filter .mini-wave i {
+  flex-shrink: 1;
+}
+.story-copy p span {
+  display: block;
 }
 .model {
   gap: 20px;
@@ -601,9 +620,68 @@ details p {
   margin-bottom: 20px;
 }
 footer {
+  padding: clamp(36px, 5vw, 64px) 0 24px;
+  font-size: 14px;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 32px;
+  padding-bottom: 36px;
+}
+.footer-brand .logo {
+  width: fit-content;
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.footer-brand p {
+  word-break: keep-all;
+}
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.footer-nav h3 {
+  margin: 0 0 10px;
+  font-weight: 620;
+  font-size: inherit;
+}
+.footer-nav a {
+  display: block;
+  width: fit-content;
+  padding-block: 5px;
+  color: var(--sub);
+  transition: color 160ms;
+}
+.footer-nav a:hover {
+  color: var(--violet);
+}
+.footer-bottom {
+  border-top: 1px solid var(--line);
   justify-content: space-between;
-  gap: 20px;
-  padding: 36px 0 46px;
+  padding-top: 16px;
+}
+.footer-bottom small {
+  font-size: 13px;
+  color: var(--sub);
+}
+@media (max-width: 760px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    padding-bottom: 24px;
+  }
+  .footer-brand .logo {
+    font-size: 24px;
+  }
+  .footer-nav {
+    grid-template-columns: 0.8fr 1.2fr 1fr;
+    gap: 6px;
+    font-size: clamp(12px, 3.55vw, 14px);
+  }
+  .footer-nav a {
+    padding-block: 7px;
+  }
 }
 dialog {
   color: inherit;
@@ -853,9 +931,6 @@ dialog p {
   }
   .final {
     padding: 36px 12px 62px;
-  }
-  footer .logo {
-    font-size: 24px;
   }
 }
 @media (max-width: 365px) {
@@ -1749,7 +1824,7 @@ dialog p {
       calc(var(--wave-start, 310ms) + var(--lag)) backwards;
   }
   #security .privacy-art .mini-wave:last-child {
-    --wave-start: 590ms;
+    --wave-start: 1100ms;
   }
   @keyframes grow-bar {
     from {

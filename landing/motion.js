@@ -109,14 +109,34 @@
       );
       return;
     }
-    each(".story-copy .section-name,h2 span,.story-copy p", (el, i) =>
+    // Show the original signal first, then sweep the change across the illustration.
+    function reshape(selector, start, spread, fromEdges = false) {
+      const bars = root.querySelectorAll(selector);
+      if (!bars.length) return;
+      const paint = bars[0].tagName === "rect" ? "fill" : "backgroundColor";
+      const color = getComputedStyle(bars[0])[paint];
+      bars.forEach((bar, i) => {
+        const x = i / (bars.length - 1);
+        const t = start + spread * (fromEdges ? 1 - Math.abs(2 * x - 1) : x);
+        const initial = 0.76 + 0.47 * Math.sin(i * 1.79);
+        cue(bar, t, t + 1.25, [
+          { [paint]: "#9895aa", transform: "scaleY(" + initial + ")" },
+          { [paint]: "#aa94ff", transform: "scaleY(1.15)", offset: 0.48 },
+          { [paint]: color, transform: "none" },
+        ]);
+      });
+    }
+    each(".story-copy .section-name,h2 span", (el, i) =>
       rise(el, i * 0.82, i * 0.82 + 3.5),
     );
+    rise(find(".story-copy p span:first-child"), 1.9, 4.5, 9);
+    rise(find(".story-copy p span:last-child"), 5.3, 8.5, 9);
     const art = find(".signal,.studio,.stems,.personal-art,.privacy-art");
     rise(art, 1, 4.5, 12);
     if (find(".signal")) {
       wipe(find(".trace"), 1.8, 6.3, false, "linear");
       pulse(find(".mask svg"), 6.5, 10);
+      reshape(".trace rect", 6.3, 2.45);
       each(".mask i", (dot, i) => {
         const t = 1.8 + ([6, 15, 27, 35, 41, 55, 63, 74, 83][i] * 4.5) / 90;
         cue(dot, t, t + 0.8, [
@@ -138,7 +158,7 @@
           "ease-in-out",
         ),
       );
-      cue(find(".filter i"), 2, 7.5, [
+      cue(find(".filter > i"), 2, 7.5, [
         { backgroundColor: "#63626c" },
         { backgroundColor: "#63626c", offset: 0.69 },
         { backgroundColor: "#7662d2" },
@@ -147,8 +167,14 @@
         { transform: "translateX(-13px)" },
         { transform: "none" },
       ]);
+      reshape(".filter .mini-wave i", 6.5, 2.25);
       pulse(find(".filter img"), 7.4, 10);
     } else if (root.id === "recording") {
+      reshape(".stems > div:first-child .mini-wave i", 5.2, 3.25);
+      cue(find(".stems > div:first-child"), 5, 7, [
+        { backgroundColor: "transparent", color: "#535b69" },
+        { backgroundColor: "#f6f4fd", color: "#6954ce" },
+      ]);
       each(".stems>div", (row, i) => {
         rise(row, 1.8 + i * 0.65, 4.3 + i * 0.65);
         row.style.setProperty("--wave-start", 320 + i * 80 + "ms");
@@ -160,6 +186,7 @@
         );
       });
     } else if (root.id === "personal") {
+      reshape(".model .mini-wave i", 6, 2.7, true);
       rise(find(".model .mic"), 2, 4.5);
       rise(find(".model .keys"), 4.6, 7);
       pulse(find(".model .keys"), 6, 8);
