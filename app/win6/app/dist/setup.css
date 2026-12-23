@@ -45,53 +45,51 @@
 #welcome{height:100%;overflow:auto;overscroll-behavior:none;display:grid;align-items:center;padding:var(--bar-height) var(--page-gutter) var(--page-bottom)}
 #welcomeMain{width:min(var(--welcome-width),100%);margin-inline:auto;gap:var(--welcome-gap);padding-bottom:32px}
 #welcome h1{font-size:var(--welcome-title);letter-spacing:-.045em;font-weight:660;line-height:1.35;text-align:center;outline:none}
-.welcomeMark{height:64px;display:grid;place-items:center;position:relative;color:var(--accent)}
-#welcomeWave{position:absolute;width:min(320px,100%);height:100%;stroke-width:3.3;
-  mask-image:linear-gradient(90deg,transparent,#000b 34% 66%,transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000b 34% 66%,transparent)}
-.keycap{width:60px;height:60px;display:grid;place-items:center;border-radius:15px;position:relative;
-  background:var(--key-base);border:1px solid var(--key-edge);
-  box-shadow:0 5px 10px -3px var(--key-shadow),0 10px 30px -9px var(--key-shadow)}
-.keycap:before{content:"";position:absolute;inset:0 1px 4px;
-  border-radius:13px;background:linear-gradient(var(--key-top),var(--key-face));border-bottom:1px solid var(--key-edge)}
-.keycap svg{position:relative;top:-2px;height:29px;width:29px}
-#welcomeHome{display:flex;flex-direction:column;align-items:center;gap:var(--welcome-gap)}
-.welcomeIntro{text-align:center;width:100%}
-#welcomeIntro{margin-top:7px;font-size:14px;line-height:1.55;color:var(--icon)}
-.examplePair{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:13px}
-.examplePair>svg{width:14px;height:14px;color:var(--faint)}
-.examplePair button{
-  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  height:32px;min-width:104px;padding:0 12px;border-radius:8px;background:var(--panel);
-  font-size:13px;font-weight:550;overflow:hidden
+#welcomeHome{display:grid;gap:0;letter-spacing:-.023em;line-height:1.4}
+#welcomeTitle img{height:36px;width:auto;display:block;margin:auto}
+#welcomeTitle img+img,:root[data-color=dark] #welcomeTitle img:first-child{display:none}
+:root[data-color=dark] #welcomeTitle img+img{display:block}
+#welcomeIntro{text-align:center;margin:10px 0 24px;font-size:15px;font-weight:540;color:var(--ink)}
+.welcomeActions{display:grid;list-style:none;gap:2px;margin:0;padding:0}
+.welcomeActions button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;
+  gap:12px;width:100%;min-height:64px;padding:9px 0;text-align:left;color:var(--ink)}
+.taskText{display:grid;gap:3px}
+.taskText strong{font-size:14px;font-weight:620;display:flex;align-items:center;gap:7px}
+.taskText em{font-style:normal;font-weight:550;font-size:11px;padding:1px 5px;
+  border-radius:5px;color:var(--muted);background:var(--panel-hover)}
+#welcomeObs em{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.taskText>span,#welcomeFileHint{font-size:12.5px;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.taskIcon{position:relative;display:grid;place-items:center;color:var(--icon)}
+.taskIcon svg:first-child{height:21px;width:21px}
+.taskIcon svg:last-child{position:absolute;bottom:-4px;right:-2px;width:13px;height:13px;
+  background:var(--accent);color:white;border-radius:50%;box-shadow:0 0 0 2px var(--base);
+  stroke-width:3;opacity:0;transform:scale(.6)}
+.done .taskIcon svg:last-child{opacity:1;transform:scale(1)}
+.taskAction{font-size:12.5px;padding:6px 11px;min-width:64px;white-space:nowrap;
+  font-weight:550;border-radius:8px;background:var(--panel);text-align:center}
+.welcomeActions button:is(:hover,:focus-visible):enabled .taskAction{background:var(--panel-hover);color:var(--accent-text)}
+.welcomeActions button:active:enabled .taskAction{transform:scale(.96)}
+.welcomeActions button:disabled .taskAction{color:var(--faint)}
+.welcomeFooter{display:grid;justify-items:center;gap:8px;margin-top:23px}
+#welcomeOpen{width:100%;height:38px;font-size:14px;gap:8px}
+#welcomeOpen.over{outline:2px solid var(--accent);outline-offset:3px}
+#welcomeOpen kbd{font-size:12px}
+#welcomeSkip{display:flex;align-items:center;gap:3px;color:var(--muted);height:30px}
+#welcomeSkip:hover{color:var(--ink)}
+#welcomeSkip svg{width:13px;height:13px}
+#welcomeFileHint{margin-top:8px}
+@media(max-height:470px){
+  #welcomeIntro{margin-bottom:14px}
+  .welcomeFooter{margin-top:14px}
+  .welcomeActions button{min-height:58px;padding-block:6px}
 }
-.examplePair button svg{width:14px;height:14px;color:var(--icon)}
-#exampleAfter svg,.examplePair button[aria-pressed=true]{color:var(--accent-text)}
-.examplePair button:hover{background:var(--panel-hover)}
-.examplePair button[aria-busy=true]{cursor:progress}
 @media(prefers-reduced-motion:no-preference){
-  .examplePair button[aria-pressed=true]::after{
-    content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;
-    background:var(--accent);transform-origin:left;animation:examplePlay var(--example-time) linear both
-  }
-  @keyframes examplePlay{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .taskIcon svg:last-child,.taskAction{transition:transform .18s ease,opacity .18s ease,background .18s ease}
+  #welcomeHome:not([hidden]) .welcomeActions li{animation:taskIn .25s ease-out backwards}
+  .welcomeActions li:nth-child(2){animation-delay:45ms}
+  .welcomeActions li:nth-child(3){animation-delay:90ms}
+  @keyframes taskIn{from{opacity:0;transform:translateY(5px)}}
 }
-#exampleError{margin-top:6px}
-.welcomeActions{display:grid;width:100%;gap:10px}
-.welcomeActions button{display:flex;align-items:center;text-align:left;min-height:var(--welcome-row);gap:15px;
-  padding:12px 17px;border-radius:12px;border:1px solid var(--edge);background:var(--base);color:var(--ink)}
-.welcomeActions button>span{flex:1;min-width:0;display:grid;gap:2px}
-.welcomeActions button strong{font-size:15px;letter-spacing:-.025em;font-weight:600}
-.welcomeActions button span span{color:var(--muted);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-.welcomeActions button>svg:first-child{width:21px;height:21px;color:var(--icon)}
-.welcomeActions button>svg:last-child{color:var(--muted)}
-.welcomeActions button kbd{font-size:13px}
-.welcomeActions button:disabled{color:var(--muted);background:var(--panel)}
-.welcomeActions button:is(:hover,:focus-visible):enabled{background:var(--panel);border-color:var(--line)}
-.welcomeActions button:is(:hover,:focus-visible):enabled>svg:first-child{color:var(--accent)}
-.welcomeActions button:active:enabled{background:var(--panel-hover)}
-#welcomeOpen.over{border-color:var(--accent);background:var(--panel);outline:2px solid var(--accent);outline-offset:3px}
-#welcomeSkip{margin-top:-6px}
 #welcomeDetails{--detail-gap:var(--welcome-gap);display:flex;flex-direction:column;gap:var(--detail-gap)}
 #welcome .prefRow{display:block}
 #welcome #obsLabel{display:none}
@@ -104,32 +102,10 @@
 @media(max-height:540px){
   #welcomeMain{padding-bottom:8px}
   #welcomeDetails{--detail-gap:18px}
-  .welcomeMark{height:50px}
-  .keycap{height:50px;width:50px;border-radius:13px}
-  .keycap svg{height:24px;width:24px}
   #welcome #setupContent p{font-size:13px;line-height:1.46}
+  #welcome{--bar-height:36px;--page-bottom:10px}
+  #welcomeMain{padding-bottom:0}
 }
-/* Keep all three startup choices in reach in the compact native window. */
-@media(max-height:680px){
-  #welcome{--bar-height:40px;--page-bottom:12px}
-  #welcomeMain{--welcome-gap:13px;--welcome-row:58px;padding-bottom:0}
-  #welcomeIntro{font-size:13px;margin-top:5px}
-  .examplePair{margin-top:10px}
-  .welcomeActions{gap:8px}
-  .welcomeActions button{padding-block:7px}
-  .welcomeActions button>span{gap:0}
-}
-@media(max-height:491px){
-  #welcome{--bar-height:36px;--page-bottom:8px}
-  #welcomeMain{--welcome-gap:11px;--welcome-row:55px}
-  #welcomeMain:has(#welcomeOpen:disabled){--welcome-gap:8px}
-  .welcomeActions{gap:7px}
-  .welcomeActions button{padding-block:6px}
-  .welcomeMark{height:42px}
-  .keycap{width:42px;height:42px}
-  .examplePair{margin-top:8px}
-}
-
 #obsGuard{width:min(360px,90vw)}
 #obsGuardHint{color:var(--muted);font-size:13px;line-height:1.55;white-space:pre-line}
 #obsGuard .dialogActions{margin-top:8px}

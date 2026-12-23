@@ -283,7 +283,7 @@ pub(super) fn access() -> &'static str {
         _ => "denied",
     }
 }
-fn authorized(take: &Take) -> Answer<()> {
+pub(super) fn authorized(take: Option<&Take>) -> Answer<()> {
     match access() {
         "granted" => return Ok(()),
         "unknown" => {}
@@ -299,8 +299,11 @@ fn authorized(take: &Take) -> Answer<()> {
             msg_send![class,requestAccessForMediaType:AVMediaTypeAudio,completionHandler:&*handler];
     }
     let start = Instant::now();
-    while !take.stopped() && start.elapsed().as_secs() < 120 {
-        take.check_client()?;
+    while start.elapsed().as_secs() < 120 {
+        if let Some(take) = take {
+            if take.stopped() { break; }
+            take.check_client()?;
+        }
         match rx.recv_timeout(Duration::from_millis(80)) {
             Ok(true) => return Ok(()),
             Ok(false) => return Err(DENIED.into()),
@@ -355,7 +358,7 @@ pub(super) fn run(take: &Arc<Take>, device: &InputDevice) -> Answer<()> {
     if take.stopped() {
         return Ok(());
     }
-    authorized(take)?;
+    authorized(Some(take))?;
     take.check_client()?;
     if take.stopped() {
         return Ok(());

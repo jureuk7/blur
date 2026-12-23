@@ -1,69 +1,5 @@
 'use strict';
 
-// A click starts one short, locally generated example. Switching sides or
-// leaving this page cancels both playing audio and pending playback.
-function createTypingExample(tauri) {
-  const buttons=['exampleBefore','exampleAfter'].map(id=>document.getElementById(id));
-  const error=document.getElementById('exampleError');
-  const rate=48000;
-  let context, pair, source, selected, request=0;
-  function stop(){
-    ++request;
-    if(source){
-      source.onended=null;
-      source.stop();
-      source.disconnect();
-      source=null;
-    }
-    if(selected){
-      selected.removeAttribute('aria-busy');
-      selected.setAttribute('aria-pressed','false');
-      selected.querySelector('use').setAttribute('href','#playIcon');
-      selected=null;
-    }
-    error.hidden=true;
-  }
-  async function play(button,side){
-    const repeat=selected===button;
-    stop();
-    if(repeat)return;
-    const ticket=request;
-    selected=button;
-    button.setAttribute('aria-busy','true');
-    try{
-      context ||= new AudioContext();
-      pair ||= tauri.core.invoke('typing_example').then(bytes=>decodeAudioPair(bytes,rate*4));
-      const [pcm]=await Promise.all([pair,context.resume()]);
-      if(ticket!==request)return;
-      const buffer=context.createBuffer(1,pcm[side].length,rate);
-      buffer.copyToChannel(pcm[side],0);
-      const node=context.createBufferSource();
-      node.buffer=buffer;
-      node.connect(context.destination);
-      node.onended=()=>{if(source===node)stop();};
-      node.start();
-      source=node;
-      button.removeAttribute('aria-busy');
-      button.style.setProperty('--example-time',buffer.duration+'s');
-      button.setAttribute('aria-pressed','true');
-      button.querySelector('use').setAttribute('href','#pauseIcon');
-    }catch{
-      if(ticket!==request)return;
-      pair=null;
-      stop();
-      error.hidden=false;
-    }
-  }
-  buttons.forEach((button,side)=>button.onclick=()=>play(button,side));
-  function close(){
-    stop();
-    context?.close().catch(()=>{});
-    context=pair=null;
-  }
-  window.addEventListener('pagehide',close);
-  return {stop,close};
-}
-
 // The editor supplies the native file picker. Installing the optional filter
 // always requires a separate, explicit confirmation, including on first run.
 function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisible}) {
@@ -79,7 +15,41 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
   let refreshId=0, guardTimer=0, guardId=0, resumeReview=false;
   let fromWelcome=false, viaShortcut=false;
   const install=el('obsChoice'), storageKey='setup.seen';
-  const example=createTypingExample(tauri);
+  const mic=el('welcomeMic'), micHint=el('welcomeMicHint');
+  let access='unknown', checking=false, micRequest=0;
+  function check(item,done,action){
+    item.querySelector(".taskAction").textContent=action;
+    item.classList.toggle('done',done);
+  }
+  async function updateMic(request=false){
+    if(checking||welcome.hidden||!details.hidden)return;
+    const id=++micRequest;
+    checking=request;
+    mic.disabled=true;
+    try{
+      if(request && (access==='denied'||access==='granted'||!mac))
+        await tauri.core.invoke('personal_input_settings');
+      const result=await tauri.core.invoke('microphone_access',{request:request&&mac&&access==='unknown'});
+      if(id!==micRequest)return;
+      access=result;
+      check(mic,access==='granted',mac&&access==='unknown'?'허용':'설정 열기');
+      micHint.textContent=!mac?'Windows 설정에서 마이크 접근을 확인하세요.':
+        access==='granted'?'마이크 접근이 허용됐어요.':
+        access==='denied'?'시스템 설정에서 마이크 접근을 허용하세요.':'개인 모델을 녹음할 때만 필요해요.';
+    }catch{
+      if(id!==micRequest)return;
+      if(request && access==='unknown' && mac){
+        checking=false;
+        return updateMic();
+      }
+      check(mic,false,'다시 확인');
+      micHint.textContent='권한을 확인하지 못했어요. 다시 시도하세요.';
+    }finally{
+      if(id===micRequest){checking=false;mic.disabled=false;}
+    }
+  }
+  mic.onclick=()=>updateMic(true);
+  personal.ready.then(render);
   const live=createLiveStatus(tauri);
   const fileHint=el('welcomeFileHint').textContent;
   const obsHint=el('welcomeObsHint').textContent;
@@ -109,26 +79,31 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
     const version=state?.pluginVersion;
     const label=version ? 'OBS 플러그인 · '+version+' 설치됨' : 'OBS 플러그인';
     const missing=state?.ffmpeg===false;
+    check(obs,installed,installed?'필터 추가 방법':upgrade?'업데이트':status==='available'?'설치':'상태 확인');
+    check(model,personal.hasModel(),personal.hasModel()?'다시 만들기':'만들기');
+    el('welcomeModelHint').textContent=personal.hasModel()?'저장된 개인 모델이 있어요.':'내 키보드와 마이크에 맞춰요.';
+    el('welcomeFileHint').hidden=!missing;
     pick.disabled=busy || !ready || missing;
     obs.disabled=model.disabled=busy || !ready;
     pick.querySelector('kbd').hidden=missing;
     el('welcomeFileHint').textContent=missing
       ? (mac?'FFmpeg가 필요해요. Homebrew를 쓴다면 터미널에서 brew install ffmpeg를 실행하세요.':'파일 편집 도구가 없어요. Windows 설치 파일을 다시 실행해 주세요.')
       : fileHint;
-    el('welcomeObsHint').textContent=({
-      upgrade:'이전 버전을 백업하고 업데이트해요.',
-      installed:'마이크 필터가 작동하는지 확인해요.',
+    el('welcomeObsHint').textContent=ready&&!status?'설치 상태를 확인하지 못했어요.':({
+      upgrade:'새 버전이 있어요.',
+      installed:'플러그인이 설치됐어요.',
       conflict:'이미 설치된 플러그인을 확인해 주세요.',
       unsupported:'이 기기에서는 필터를 설치할 수 없어요.'
     })[status]||obsHint;
-    el('welcomeGlyph').setAttribute('href',details.hidden?'#brand':installed?'#tick':'#microphone');
+
     el('setupTitle').textContent=installed?label:upgrade?'OBS 플러그인 업데이트':available?'OBS 플러그인 설치':'OBS 플러그인';
     install.textContent=upgrade?'업데이트':'설치하기';
+    el("obsHow").hidden=first || !installed;
     install.hidden=first || !available || selected;
     el('obsHint').textContent=({
       upgrade:selected
-        ? (first && version ? version+' 설치됨 · 0.6.15으로 업데이트할 수 있어요.\n' : '')+'이전 버전을 백업한 뒤 업데이트해요.'
-        :'0.6.15으로 업데이트할 수 있어요.',
+        ? (first && version ? version+' 설치됨 · 0.6.17로 업데이트할 수 있어요.\n' : '')+'이전 버전을 백업한 뒤 업데이트해요.'
+        :'0.6.17로 업데이트할 수 있어요.',
       installed:state?.obsRunning===false?'OBS를 열고 마이크에 Keyveil 필터가 있는지 확인해 주세요.':'OBS 마이크에 Keyveil 필터가 하나만 있는지 확인해 주세요.',
       conflict:'같은 이름의 플러그인이 있어요. 해당 파일을 다른 폴더로 옮긴 뒤 설정을 다시 열어 주세요.',
       unsupported:'이 컴퓨터에는 플러그인을 설치할 수 없어요.',
@@ -151,10 +126,11 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
     content.setAttribute('aria-busy',String(busy||!ready));
   }
   function page(showDetails, focusTarget){
-    example.stop();
+
     pick.classList.remove('over');
     home.hidden=showDetails;
     details.hidden=!showDetails;
+    if(!showDetails)updateMic();
     const title=showDetails?'setupTitle':'welcomeTitle';
     el('welcomeMain').setAttribute('aria-labelledby',title);
     render();
@@ -205,7 +181,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
   }
   function leave(focusEditor=true){
     if(busy || welcome.hidden)return;
-    example.close();
+
     ++sequence;
     pick.classList.remove('over');
     welcome.hidden=true;
@@ -313,6 +289,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
   el('obsGuardCancel').onclick=()=>dismissDialog(guard);
   function onReturn(){
     if(document.hidden){clearTimeout(guardTimer);return;}
+    updateMic();
     if(guard.open){if(!retry.disabled)recheck(false);}
     else refreshStatus();
   }
@@ -325,7 +302,12 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
     const running=await runningNow();
     if(id===refreshId && !busy && running!==false)waitForObs(running);
   }
-  obs.onclick=()=>{page(true);checkReview();};
+  const guide=createObsGuide(mac);
+  el('obsHow').onclick=guide;
+  obs.onclick=()=>{
+    if(state?.plugin==='installed'){guide();return;}
+    page(true);checkReview();
+  };
   later.onclick=()=>{
     if(state)message();
     if(welcome.hidden){
@@ -344,7 +326,8 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
   confirm.onclick=async()=>{
     if(busy||!ready||guard.open)return;
     if(!installing()){
-      leave();return;
+      if(!welcome.hidden)page(false,obs);
+      return;
     }
     ++refreshId;
     busy=true;message();render();
@@ -366,13 +349,14 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
       busy=false;render();
       if(block!==undefined)waitForObs(block);
       if(finished){
-        if(welcome.hidden)el('obsLabel').focus({preventScroll:true});
-        else focusAfterNavigation(confirm);
+        if(!welcome.hidden)page(false);
+        (welcome.hidden?el('obsHow'):obs).focus();
+        guide();
       }
     }
   };
   document.addEventListener('keydown',event=>{
-    if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||guard.open)return;
+    if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||guard.open||el("obsGuide").open)return;
     if(welcome.hidden){
       if(!panel.hidden&&event.key==='Escape'&&!document.querySelector('dialog[open]')){
         event.preventDefault();
@@ -407,7 +391,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
       show(true);
     },
     commitModel(){
-      if(fromWelcome){fromWelcome=false;remember();}
+      if(fromWelcome)this.cancelModel();
     },
     dropTarget:()=>!welcome.hidden&&!home.hidden&&!pick.disabled ? pick : null,
     enterEditor:leave,

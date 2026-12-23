@@ -2,7 +2,7 @@
   "app": {
     "windows": [
       {
-        "title": "Keyveil",
+        "title": "blur",
         "width": 1080,
         "height": 700,
         "minWidth": 740,

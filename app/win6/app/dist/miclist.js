@@ -22,7 +22,7 @@ function createMicList({tauri,preview,trackOption}){
     if(file!==source){
       source=file;
       hint=source ? micByName(source.tracks) : null;
-      el('micListHint').textContent=hint===null ? '마이크만 녹음된 트랙을 골라 주세요.'
+      el('micListHint').textContent=hint===null ? '게임 소리나 음악이 섞이지 않은 트랙이 좋아요.'
         : '트랙 '+(hint+1)+'에 마이크 소리가 있는지 들어보세요.';
     }
     const multi=source?.tracks.length>1;

@@ -7,10 +7,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = {
-    "app/win6/app/dist/icon.png": "e2f75245764f6edd5710188e8d6b7e50a0e9e6c2e7a919b6ab26a19d3f2a91f3",
-    "app/win6/app/icons/icon.icns": "2ae353301552afb96650ef47aff469571b90a01198df9b69bec89c244c6af3f3",
-    "app/win6/app/icons/icon.ico": "7d6899cf4a6029cf03df42abc026b1f65dce38e56818e354e45d8bb1c27a86a7",
-    "app/win6/app/icons/icon.png": "e2f75245764f6edd5710188e8d6b7e50a0e9e6c2e7a919b6ab26a19d3f2a91f3",
+    "app/win6/app/dist/icon.png": "480fc150ea32e09fcb0b1d7ff81cf4f9f3129849f47bc6d7933a3aa09f898cfd",
+    "app/win6/app/icons/icon.icns": "dfd46639ff0b3f053c642cf8490ec653eeb68c8b1875f0530174c76bab75d55d",
+    "app/win6/app/icons/icon.ico": "894e6d48821f6b2b012e857c8a3d9ae6107af60801bee1de58f4f834c0fc173b",
+    "app/win6/app/icons/icon.png": "480fc150ea32e09fcb0b1d7ff81cf4f9f3129849f47bc6d7933a3aa09f898cfd",
     "landing/public/demo-0.pcm": "4e5de30aec8e7683a28d624decd4d5758c309b10e8710804ffa29b0a5c0b8fe6",
     "landing/public/demo-1.pcm": "c167ac6f22949f429438c0e538be376e7b4e1f08f13bb9fe600bd5f444e8ff81",
     "landing/public/demo-2.pcm": "bd08f3aa6f0470f4a4e4829c46dc9bd7929e3c752a11e9db2ca872bb6a192b31",

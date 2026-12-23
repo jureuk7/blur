@@ -453,7 +453,7 @@ async fn render_file(
             rfd::FileDialog::new()
                 .set_title("새 파일로 저장")
                 .set_directory(p.parent().ok_or("원본이 있는 폴더를 열 수 없어요.")?)
-                .set_file_name(format!("{stem}-Keyveil.{format}"))
+                .set_file_name(format!("{stem}-blur.{format}"))
                 .add_filter(format.to_uppercase(), &[&format]),
             rfd::FileDialog::save_file,
         )?
@@ -524,6 +524,7 @@ fn main() {
         .manage(Arc::new(Session::default()))
         .invoke_handler(tauri::generate_handler![
             capture::personal_inputs,
+            capture::microphone_access,
             capture::personal_input_settings,
             capture::personal_record_start,
             capture::personal_record_poll,
@@ -578,7 +579,7 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("Keyveil failed to start");
+        .expect("blur failed to start");
 }
 
 #[cfg(test)]

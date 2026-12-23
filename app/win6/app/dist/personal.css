@@ -1,6 +1,6 @@
 .micLabel,.sampleInfo,#personalRow>div{min-width:0}
-#editorModel,.sampleFilename,#personalName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#editorModel{display:block;font-size:12px;color:var(--muted)}
+.sampleFilename,#personalName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#micInfo{display:block;word-break:keep-all;line-height:1.45;margin-top:2px;font-size:12px;color:var(--muted)}
 #personalSettings{gap:12px}
 #personalSettings>h1{margin-bottom:max(0px,calc(var(--settings-gap) - 12px))}
 #personalRow,#modelSubmit,#personalManage,.modelButtons,.sampleControls{display:flex;align-items:center}

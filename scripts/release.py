@@ -120,11 +120,11 @@ def sanitize(package, target, app):
         expected.update(["Notices/objc2-LICENSE.md", "Notices/plist-LICENCE.txt"])
         expected.update("OBS/" + OBS_FOLDERS["mac"] + "/" + n for n in OBS_FILES["mac"])
         expected.update(
-            "Keyveil.app/Contents/" + n
+            "blur.app/Contents/" + n
             for n in (
                 "Info.plist",
-                "MacOS/Keyveil",
-                "Resources/Keyveil.icns",
+                "MacOS/blur",
+                "Resources/blur.icns",
                 "_CodeSignature/CodeResources",
             )
         )
@@ -262,9 +262,9 @@ def main():
                 )
             else:
                 run("ditto", "-x", "-k", clean, stage / "check")
-                bundle = stage / "check" / package.stem / "Keyveil.app"
+                bundle = stage / "check" / package.stem / "blur.app"
                 run("codesign", "--verify", "--deep", "--strict", bundle)
-                run(bundle / "Contents/MacOS/Keyveil", "--self-test", cwd=stage)
+                run(bundle / "Contents/MacOS/blur", "--self-test", cwd=stage)
         for name in (WIN, MAC):
             shutil.move(stage / name, dest / name)
     sums = dest / "SHA256SUMS.txt"

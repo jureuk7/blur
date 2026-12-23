@@ -109,9 +109,9 @@
     const hasMic=!!source && mic.value!=='';
     signal.hidden=!hasMic;
     preview.setTrack(hasMic?Number(mic.value):null,source?.duration||0,keepRange);
-    if(!hasMic){micInfo.textContent='마이크만 따로 녹음된 트랙을 골라 주세요.';return;}
-    const track=source.tracks.find(t=>String(t.index)===mic.value);
-    micInfo.textContent=track?.channels>1?'마이크 소리를 모노로 합쳐요.':'키보드 소리를 줄이고 목소리를 남겨요.';
+    micInfo.textContent=source?.tracks.length===1
+      ? '목소리와 키보드 소리가 들리는지 확인해 주세요.'
+      : '목소리와 키보드 소리가 함께 녹음된 트랙을 골라 주세요.';
   }
   // Metadata can be supplied by arbitrary files. Keep it entirely within text nodes.
   function visibleName(text) {
@@ -124,10 +124,11 @@
     return fields.slice(whole >= 3600 ? 0 : 1).map(n => String(n).padStart(2, '0')).join(':');
   }
   function trackOption(track) {
-    const title = visibleName(track.title).slice(0, 80);
+    const number = '트랙 ' + (track.index+1);
+    const title = visibleName(track.title).slice(0, 80).split(' · ').filter(part=>part!==number).join(' · ');
     const codec = visibleName(track.codec).toUpperCase().slice(0, 14);
     const channels = track.channels > 0 ? track.channels + 'ch' : '';
-    const label = ['트랙 ' + (track.index+1), title && !/^track *[0-9]+$/i.test(title) ? title : [codec,channels].filter(Boolean).join(' ')]
+    const label = [number, title && !/^track *[0-9]+$/i.test(title) ? title : [codec,channels].filter(Boolean).join(' ')]
       .filter(Boolean).join(' · ');
     return new Option(label, String(track.index));
   }
@@ -331,7 +332,7 @@
   if (!tauri?.event?.listen || !tauri.core?.invoke) {
     workspace.hidden=false;
     pick.disabled = options.disabled = true;
-    show('error', 'Keyveil 앱에서 열어 주세요.', '웹 브라우저에서는 파일을 처리할 수 없어요.');
+    show('error', 'blur 앱에서 열어 주세요.', '웹 브라우저에서는 파일을 처리할 수 없어요.');
     return;
   }
   const personal=createPersonalModel({tauri,visibleName,onCancel:()=>setup.cancelModel(),onChange:()=>{

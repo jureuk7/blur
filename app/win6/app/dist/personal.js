@@ -313,8 +313,6 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
     $('personalManage').hidden=$('personalSwitch').hidden=!data.exists;
     toggle.checked=data.enabled;
     summary.textContent=!data.exists?'방송용 마이크로 목소리와 키보드 소리를 따로 녹음해요.':data.enabled?'개인 모델을 사용하고 있어요.':'기본 모델을 사용하고 있어요.';
-    $('editorModel').hidden=!data.enabled;
-    $('editorModel').title=$('editorModel').textContent=data.enabled?'개인 모델 · '+visibleName(data.name):'';
   }
   async function load(){
     lock(true);
@@ -446,7 +444,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
   window.addEventListener('pagehide',()=>{if(!form.hidden)clearSession();stop();context?.close().catch(()=>{});});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();mic.stop();if(!busy)recorder.cancel();}});
   const ready=load();
-  return {async start(options){
+  return {ready,hasModel:()=>!!status?.exists&&!status.unreadable,async start(options){
     await ready;
     if(!busy&&!$('setupPanel').hidden&&form.hidden)start(options);
   },back(){

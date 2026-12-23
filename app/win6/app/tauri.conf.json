@@ -1,7 +1,7 @@
 {
-  "productName": "Keyveil",
+  "productName": "blur",
   "identifier": "local.replayguard.desktop",
-  "version": "0.6.17",
+  "version": "0.6.18",
   "build": {
     "frontendDist": "dist"
   },
@@ -9,7 +9,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Keyveil",
+        "title": "blur",
         "width": 1080,
         "height": 700,
         "minWidth": 740,

@@ -99,7 +99,7 @@ pub(super) fn run() -> i32 {
     };
     if writeln!(
         f,
-        "\u{feff}Keyveil {} preview\r\n{report}\r",
+        "\u{feff}blur {} preview\r\n{report}\r",
         env!("CARGO_PKG_VERSION")
     )
     .is_err()

@@ -27,7 +27,7 @@ const DEVICE: &str =
 const DEVICE: &str = "마이크를 사용할 수 없어요. 연결 상태와 Windows 설정의 데스크톱 앱 마이크 접근 권한을 확인해 주세요.";
 const MISSING: &str = "마이크 연결이 끊겼어요. 다시 연결하거나 다른 마이크를 골라 주세요.";
 #[cfg(target_os = "macos")]
-const DENIED: &str = "시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 Keyveil을 허용해 주세요.";
+const DENIED: &str = "시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 blur을 허용해 주세요.";
 
 #[derive(serde::Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -399,6 +399,23 @@ impl Recorder {
                 *job = None;
             }
         }
+    }
+}
+
+// Querying status never starts recording. Only an explicit click requests access.
+#[tauri::command]
+pub(super) async fn microphone_access(request: bool) -> Answer<String> {
+    #[cfg(target_os = "macos")]
+    return tauri::async_runtime::spawn_blocking(move || {
+        if request && native::access() == "unknown" {
+            native::authorized(None)?;
+        }
+        Ok(native::access().to_owned())
+    }).await.map_err(|_| DEVICE)?;
+    #[cfg(not(target_os = "macos"))]
+    {
+        if request { personal_input_settings().await?; }
+        Ok("unknown".into())
     }
 }
 

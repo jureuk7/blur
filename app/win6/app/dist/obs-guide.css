@@ -1,0 +1,46 @@
+#obsGuide{width:min(448px,94vw);gap:10px}
+.guideTop,.guideNav,.obsCaption,.obsInput{display:flex;align-items:center;justify-content:space-between}
+#guideTitle{font-size:16px;line-height:1.4;font-weight:650;margin:0}
+#guideClose{font-size:22px;font-weight:400}
+.guideNav,#guidePlay{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#guidePlay{height:24px;padding:0 5px}
+#guideText{font-size:13px;line-height:1.55;min-height:4.65em;word-break:keep-all;margin:0}
+.obsDemo{position:relative;flex:none;height:clamp(154px,40vh,202px);border-radius:9px;overflow:hidden;background:#191c24;color:#f1f2f6;font:12px/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:0;--blue:#256ad7}
+.obsCaption{height:26px;background:#303541;padding:0 11px;font-size:11px}
+.mac .obsCaption{justify-content:center}
+.mac .obsCaption:before{content:"";position:absolute;left:10px;width:8px;height:8px;border-radius:50%;background:#ff6158;box-shadow:13px 0 #ffbe30,26px 0 #28c840}
+.mac .obsWin{display:none}
+.obsMixer,.obsFilters{position:absolute;inset:33px 8px 8px;padding:9px 13px;border-radius:4px;background:#272b36}
+.obsInput{margin:13px 0 6px;font-weight:600}
+.obsLevel{height:12px;background:linear-gradient(to right,#64d574 58%,#ffd658 58% 74%,#795e2a 74% 86%,#743d48 86%);border-block:1px solid #151820}
+.obsLevel:after{content:"";display:block;height:50%;border-bottom:1px solid #151820}
+.obsScale{display:flex;justify-content:space-between;color:#bbbfc9;font-size:10px;margin-top:4px}
+.obsSlider{height:4px;margin-top:12px;background:#4889ea;border-radius:3px}
+.obsSlider:after{content:"";display:block;margin-left:93%;background:white;width:10px;height:14px;border-radius:3px;transform:translateY(-5px)}
+.obsMenu,.obsPrompt{position:absolute;right:9%;top:17%;background:#393f50;padding:5px;border:1px solid #505767;border-radius:5px;box-shadow:0 4px 14px #0006;line-height:27px;text-indent:9px;width:46%}
+.obsMenu div,.obsPrompt span,.obsPlus,.obsList div{background:var(--blue);border-radius:3px}
+.obsFilters,.obsPrompt,.obsList div,.obsDemo:not([data-step="1"]) .obsFilters .obsMenu,.obsDemo:not([data-step="0"]) .obsMixer{display:none}
+.obsDemo:not([data-step="0"]) .obsFilters,.obsDemo[data-step="2"] .obsPrompt,.obsDemo[data-step="3"] .obsList div{display:block}
+.obsList{margin-top:6px;background:#1d2029;height:51%;width:66%;padding:4px;border-radius:4px}
+.obsList svg{display:inline-block;vertical-align:middle;margin-right:7px}
+.obsList div{line-height:27px;padding-left:7px}
+.obsPlus{font-size:16px;width:24px;text-align:center;margin-top:4px}
+.obsFilters .obsMenu{top:auto;bottom:15%;left:40px;width:55%}
+.obsPrompt{top:50%;left:50%;transform:translate(-50%,-50%);width:72%;padding:7px 12px;text-indent:0}
+.obsPrompt div{background:#20242f;border-radius:4px;padding-left:8px;margin-bottom:6px}
+.obsPrompt span{display:block;margin-left:auto;width:60px;line-height:23px;text-align:center}
+.obsPointer{position:absolute;width:22px;height:26px;left:65%;top:calc(17% + 77px);filter:drop-shadow(0 2px 2px #0005)}
+[data-step="1"] .obsPointer{left:47%;top:calc(85% - 48px)}
+[data-step="2"] .obsPointer{left:75%;top:calc(50% + 44px)}
+[data-step="3"] .obsPointer{left:10%;top:87px}
+@media(prefers-reduced-motion:no-preference){
+ .obsDemo:not([data-step="3"]) .obsPointer{animation:obsMove 2s ease-in-out both}
+ .obsDemo[data-step="1"] .obsPointer{animation-name:obsChoose}
+ .obsDemo[data-step="2"] .obsPointer{animation-name:obsConfirm}
+ .obsDemo .obsMenu{animation:obsMenuIn 1s ease-out both}
+ .obsDemo.paused :is(.obsMenu,.obsPointer){animation:none}
+ @keyframes obsMenuIn{0%,65%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+ @keyframes obsMove{0%,28%{left:18%;top:89px}32%,88%{transform:scale(.8)}40%,100%{transform:none}}
+ @keyframes obsChoose{0%,28%{left:8%;top:calc(100% - 27px)}32%,88%{transform:scale(.8)}40%,100%{transform:none}}
+ @keyframes obsConfirm{0%,28%{left:55%;top:50%}88%{transform:scale(.8)}100%{transform:none}}
+}
