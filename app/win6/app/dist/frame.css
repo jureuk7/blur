@@ -81,3 +81,18 @@ rg-app-bar :is(button,input){-webkit-app-region:no-drag}
 #sidebar[hidden]+#sidebarGrip{display:none}
 .resizingSidebar,.resizingSidebar *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
 @media(max-width:619px){#sidebarGrip{display:none}}
+
+/* The Windows caption and sidebar share a surface around the editor. */
+:root.windows{--bar-height:46px;--nav-start:12px}
+:root.windows:not([data-color=dark]){--side:#f3f3f3}
+.windows #welcome{--bar-height:22px}
+.windows #welcome rg-app-bar{display:none}
+.windows #welcomeMain{padding-bottom:0}
+@media(min-width:620px){
+  .windows #workspace:has(#sidebar:not([hidden])){background:var(--side)}
+  .windows #workspace:has(#sidebar:not([hidden]))::before{
+    content:"";position:absolute;inset:0 0 0 var(--sidebar-width);z-index:-1;
+    background:var(--base);border-top-left-radius:13px;pointer-events:none
+  }
+  .windows #sidebar{border-right:0}
+}

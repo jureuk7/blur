@@ -439,7 +439,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
   train.onclick=()=>status.exists?ask(false):submit();
   $('help').addEventListener('click',()=>{
     stop();mic.stop();if(!busy)recorder.cancel();
-    $('guide').scrollTop=0;
+    $('guideBody').scrollTop=0;
   });
   window.addEventListener('pagehide',()=>{if(!form.hidden)clearSession();stop();context?.close().catch(()=>{});});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();mic.stop();if(!busy)recorder.cancel();}});

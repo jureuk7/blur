@@ -26,7 +26,7 @@
   display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
   border:none;gap:var(--step-gap);align-items:center
 }
-#guide:has(#recordHelp:not([hidden])) > section:not(#recordHelp){display:none}
+#guideBody:has(#recordHelp:not([hidden])) > section:not(#recordHelp){display:none}
 #modelSteps,.sampleSource,.sampleTransport,.reviewSample,.inputRow,#devicePicker{display:flex;align-items:center}
 #modelSteps{justify-content:center;height:24px;margin-bottom:calc(4px - var(--step-gap))}
 #modelSteps button{width:16px;height:26px;display:grid;place-items:center;border-radius:var(--radius)}

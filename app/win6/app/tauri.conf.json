@@ -1,7 +1,7 @@
 {
   "productName": "blur",
   "identifier": "local.replayguard.desktop",
-  "version": "0.6.19",
+  "version": "0.6.20",
   "build": {
     "frontendDist": "dist"
   },

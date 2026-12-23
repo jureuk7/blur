@@ -17,6 +17,8 @@
   let task = 'idle';
   let progress = 0;
 
+  const windows = /^Win/i.test(navigator.platform);
+  document.documentElement.classList.toggle('windows',windows);
   const mac = /Mac/i.test(navigator.platform);
   document.documentElement.classList.toggle('mac',mac);
   for(const key of document.querySelectorAll('[data-shortcut]')){
@@ -79,11 +81,20 @@
   let mode='system';
   try{mode=localStorage.getItem('appearance')||mode;}catch{}
   if(!modes.some(input=>input.value===mode))mode='system';
+  const contrast=matchMedia('(forced-colors: active)');
+  function syncCaption(){
+    const color=getComputedStyle(document.documentElement).getPropertyValue('--side').trim();
+    const rgb=!contrast.matches && /^#[0-9a-f]{6}$/i.test(color)?parseInt(color.slice(1),16):null;
+    tauri.core.invoke('set_caption_color',{rgb}).catch(console.warn);
+  }
+  if(windows)contrast.addEventListener('change',syncCaption);
   function applyAppearance(){
     const dark=mode==='dark'||(mode==='system'&&systemTheme.matches);
     document.documentElement.dataset.color=dark?'dark':'light';
     const win=tauri?.window?.getCurrentWindow?.();
-    if(win?.setTheme)win.setTheme(mode==='system'?null:mode).catch(()=>{});
+    if(win?.setTheme)win.setTheme(mode==='system'?null:mode).catch(()=>{}).then(()=>{
+      if(windows)syncCaption();
+    });
   }
   for (const input of modes){
     input.checked=input.value===mode;

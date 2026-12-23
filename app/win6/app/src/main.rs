@@ -538,6 +538,8 @@ fn main() {
             personal::personal_train,
             personal::personal_enable,
             personal::personal_delete,
+            #[cfg(windows)]
+            layout::set_caption_color,
             layout::present_window,
             layout::preview_welcome,
             setup::typing_example,

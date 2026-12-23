@@ -96,6 +96,38 @@ pub(super) fn present_window(
     resized.map_err(|err| err.to_string())
 }
 
+// Keep the native caption, including system menus, window snapping and resizing.
+// Windows before 11 ignores DWMWA_CAPTION_COLOR and retains its theme.
+#[cfg(windows)]
+#[tauri::command]
+pub(super) fn set_caption_color(window: WebviewWindow, rgb: Option<u32>) -> Result<(), String> {
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(
+            window: *mut std::ffi::c_void,
+            attribute: u32,
+            value: *const u32,
+            size: u32,
+        ) -> i32;
+    }
+    const DWMWA_CAPTION_COLOR: u32 = 35;
+    const DWMWA_COLOR_DEFAULT: u32 = 0xffff_ffff;
+    let hwnd = window.hwnd().map_err(|err| err.to_string())?;
+    let color = rgb.map_or(DWMWA_COLOR_DEFAULT, |v| {
+        (v & 0xff) << 16 | (v & 0xff00) | ((v >> 16) & 0xff)
+    });
+    // SAFETY: The webview owns this HWND. DWM reads the COLORREF synchronously.
+    unsafe {
+        DwmSetWindowAttribute(
+            hwnd.0,
+            DWMWA_CAPTION_COLOR,
+            &color,
+            std::mem::size_of::<u32>() as u32,
+        );
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

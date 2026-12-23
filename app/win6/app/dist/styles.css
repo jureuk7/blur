@@ -128,6 +128,14 @@ dialog::backdrop{background:#1212124d}
   dialog[open]:is(.opening,[inert]):not(#comparison){transform:translateY(4px) scale(.985)}
 }
 .dialogTop{justify-content:space-between}
+#guide{overflow:hidden}
+#guide .dialogTop{flex:none}
+#guideBody{
+  display:flex;flex-direction:column;gap:inherit;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;overflow-wrap:anywhere;padding-right:10px;margin-right:-10px
+}
+#guideBody>*{flex:none}
+#guideBody:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
 h1{font-size:15px;font-weight:630}
 h2{font-size:13px;font-weight:580}
 section{display:flex;flex-direction:column;gap:3px}

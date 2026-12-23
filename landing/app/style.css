@@ -31,6 +31,7 @@ p {
   margin: 0;
 }
 body {
+  overflow-x: clip;
   background: white;
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
@@ -678,6 +679,9 @@ footer {
   }
 }
 dialog {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   color: inherit;
   max-width: min(420px, 92vw);
   border: 0;
@@ -1218,6 +1222,7 @@ dialog p {
   font-weight: 600;
 }
 #credits dd {
+  flex-wrap: wrap;
   margin: 0;
   flex: 1;
 }
@@ -1910,7 +1915,8 @@ dialog p {
   text-wrap: pretty;
 }
 .channels {
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   margin-top: 10px;
 }
 .channels a {
@@ -1925,6 +1931,7 @@ dialog p {
   text-underline-offset: 4px;
 }
 .walkway {
+  overflow: clip;
   margin: 0 32px 12px;
   pointer-events: none;
 }
