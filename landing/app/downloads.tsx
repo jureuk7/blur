@@ -139,22 +139,22 @@ export function Builds() {
           );
         })}
       </div>
-      <p role="status" className="download-note">
-        {mobile ? (
-          "컴퓨터에서 받을 수 있어요."
-        ) : status === "error" ? (
-          <>
-            설치 파일을 확인하지 못했어요.{" "}
-            <button onClick={retry}>다시 시도</button>
-          </>
-        ) : release ? (
-          "설치 파일에 서명이 없어 보안 경고가 뜰 수 있어요."
-        ) : status === "empty" ? (
-          "아직 공개된 설치 파일이 없어요."
-        ) : (
-          "설치 파일을 확인하고 있어요."
-        )}
-      </p>
+      {!release && (
+        <p role="status" className="download-note">
+          {mobile ? (
+            "컴퓨터에서 받을 수 있어요."
+          ) : status === "error" ? (
+            <>
+              설치 파일을 확인하지 못했어요.{" "}
+              <button onClick={retry}>다시 시도</button>
+            </>
+          ) : status === "empty" ? (
+            "아직 공개된 설치 파일이 없어요."
+          ) : (
+            "설치 파일을 확인하고 있어요."
+          )}
+        </p>
+      )}
     </>
   );
 }
