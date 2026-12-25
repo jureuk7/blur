@@ -21,7 +21,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build both Tauri apps, verify package contents and publish
+      - name: Check the local updater signer
+        run: |
+          set -euo pipefail
+          cli="${BLUR_TAURI_CLI:-$BLUR_BUILDER/win6/updater-cli/node_modules/.bin/tauri}"
+          if [[ ! -x "$cli" && -z "${BLUR_TAURI_CLI:-}" ]]; then cli=tauri; fi
+          "$cli" signer sign --help | grep -q -- --app-version
+          test -s "${TAURI_SIGNING_PRIVATE_KEY_PATH:-$HOME/.config/blur-release/updater.key}"
+      - name: Build, sign, verify and publish both Tauri apps
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

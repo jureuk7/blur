@@ -120,3 +120,14 @@
 #privacyInfo[open] summary::after{transform:translateY(-2px) rotate(45deg)}
 #privacyInfo p{margin-top:9px;word-break:keep-all}
 .mac #privacyInfo .windowsOnly{display:none}
+
+#updateBadge{
+  margin-left:auto;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,var(--base));
+  font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px
+}
+#updateAction{white-space:nowrap;flex-shrink:0}
+#updateDialog{width:min(376px,92vw)}
+#updateDialog p{font-size:13px;line-height:1.55;color:var(--muted);word-break:keep-all}
+#updateDialog .dialogActions:has(#updateLater[hidden]){display:none}
+#updateBar{width:100%;margin:2px 0 4px}
+#updateStatus.issue{background:var(--status-error);color:var(--ink);border-radius:6px;padding:4px 8px}

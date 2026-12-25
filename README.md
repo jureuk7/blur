@@ -10,9 +10,11 @@ OBS 생방송과 녹화 파일에서 키보드 소리를 감지하고 재조합�
 | [landing](landing/) | Next.js 웹사이트와 공개 음원으로 만든 비교 데모 |
 | [scripts](scripts/) | 커밋 전 공개 파일 검사 |
 
+앱은 새 버전이 있는지 GitHub에서 확인합니다. 설정에서 자동 확인을 끄거나, 앱을 시작할 때 새 버전을 자동으로 설치하도록 선택할 수 있습니다. 업데이트 확인에 녹음이나 영상을 보내지 않습니다.
+
 ## 다운로드
 
-[Windows x64와 Mac Apple Silicon용 최신 버전](https://github.com/jureuk7/blur/releases/latest)을 받을 수 있습니다. 앱과 OBS 필터에는 Keyveil이라는 이름이 표시됩니다.
+[Windows x64와 Mac Apple Silicon용 최신 버전](https://github.com/jureuk7/blur/releases/latest)을 받을 수 있습니다. OBS의 마이크 필터 목록에서 ‘blur · 타건음 변환’을 선택하세요.
 
 ## 웹사이트 실행
 

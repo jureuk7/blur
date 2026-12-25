@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
@@ -16,6 +17,9 @@ REPO = "jureuk7/blur"
 ROOT = Path(__file__).resolve().parents[1]
 WIN = "blur-windows-x64.exe"
 MAC = "blur-macos-arm64.zip"
+MAC_UPDATE = "blur-macos-arm64.app.tar.gz"
+MANIFEST = "latest.json"
+ASSETS = (WIN, MAC, MAC_UPDATE, MANIFEST)
 EXTRAS = {
     "COPYING",
     "win6/build.sh",
@@ -109,7 +113,7 @@ def sanitize(package, target, app):
             if not n.startswith("OBS/")
             and n
             not in {
-                "Keyveil.exe",
+                "blur.exe",
                 "WebView2Loader.dll",
                 "Notices/WebView2-SDK-LICENSE.txt",
                 "Notices/WebView2-SDK-NOTICE.txt",
@@ -167,6 +171,109 @@ def sanitize(package, target, app):
             out.writestr(entry, data)
             sums.append(digest(data) + "  " + name + "\n")
         out.writestr(prefix + "SHA256SUMS.txt", "".join(sums))
+
+
+def mac_update(bundle, target):
+    # Tauri strips the first path component. Include only the verified app,
+    # without the distribution's source ZIP, user names or build metadata.
+    def clean(info):
+        check(info.isfile() or info.isdir(), "Unexpected link in app")
+        info.uid = info.gid = 0
+        info.uname = info.gname = ""
+        info.mtime = 0
+        return info
+
+    with tarfile.open(target, "w:gz", format=tarfile.USTAR_FORMAT) as archive:
+        archive.add(bundle, arcname="blur.app", filter=clean)
+
+
+def sign_updates(stage, version, win):
+    local_cli = win / "updater-cli/node_modules/.bin/tauri"
+    cli = os.environ.get("BLUR_TAURI_CLI") or (
+        local_cli if local_cli.is_file() else shutil.which("tauri")
+    )
+    check(cli, "Set BLUR_TAURI_CLI to the Tauri 2.13+ executable")
+    key = Path(os.getenv("TAURI_SIGNING_PRIVATE_KEY_PATH") or
+               Path.home() / ".config/blur-release/updater.key").expanduser().resolve()
+    check(key.is_file() and ROOT not in key.parents, "Missing external updater signing key")
+    check(key.stat().st_mode & 0o077 == 0, "Updater key must be readable only by its owner")
+    env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY_PATH": str(key)}
+    env.pop("TAURI_SIGNING_PRIVATE_KEY", None)
+    env.setdefault("TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "")
+    platforms = {}
+    for platform, name in [("windows-x86_64", WIN), ("darwin-aarch64", MAC_UPDATE)]:
+        subprocess.run(
+            [cli, "signer", "sign", "--app-version", version, name],
+            cwd=stage, env=env, stdout=subprocess.DEVNULL, check=True,
+        )
+        signature = (stage / (name + ".sig")).read_text().strip()
+        platforms[platform] = {
+            "url": f"https://github.com/{REPO}/releases/download/v{version}/{name}",
+            "signature": signature,
+        }
+    (stage / MANIFEST).write_text(json.dumps(
+        {"version": version, "platforms": platforms}, indent=2) + "\n")
+    # Exercise Tauri's verifier with the application's pinned public key before
+    # moving anything into the output directory. No signing key is passed to Cargo.
+    verify_env = {k: v for k, v in os.environ.items() if not k.startswith("TAURI_SIGNING_")}
+    verify_env.update({
+        "BLUR_UPDATE_STAGE": str(stage.resolve()),
+        "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS": f"--remap-path-prefix={Path.home()}=/build",
+    })
+    verification = subprocess.run(
+        [
+            "cargo", "test", "--locked", "--offline", "--release", "--target",
+            "aarch64-apple-darwin", "--bin", "blur", "--", "--exact",
+            "updates::tests::verify_release", "--ignored",
+        ],
+        cwd=win / "app",
+        env=verify_env,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    print(verification.stdout)
+    verification.check_returncode()
+    # Cargo exits successfully even when a renamed test no longer matches.
+    check("1 passed; 0 failed" in verification.stdout, "Updater verification did not run")
+
+
+def prepare_assets(dest, win, version, app, nsis):
+    import sys
+
+    pack = win / "pack"
+    with tempfile.TemporaryDirectory(dir=dest) as tmp:
+        stage = Path(tmp)
+        for platform, name in [("Windows-x64", WIN), ("macOS-arm64", MAC)]:
+            package = pack / "dist" / f"blur-{version}-preview-{platform}.zip"
+            clean = stage / (MAC if name == MAC else package.name)
+            sanitize(package, clean, app)
+            if name == WIN:
+                run(
+                    sys.executable,
+                    pack / "installer.py",
+                    "--archive",
+                    clean,
+                    "--makensis",
+                    nsis / "run-makensis",
+                    "--bootstrapper",
+                    nsis / "MicrosoftEdgeWebview2Setup.exe",
+                    "--output",
+                    stage / WIN,
+                )
+            else:
+                run("ditto", "-x", "-k", clean, stage / "check")
+                bundle = stage / "check" / package.stem / "blur.app"
+                run("codesign", "--verify", "--deep", "--strict", bundle)
+                mac_update(bundle, stage / MAC_UPDATE)
+                run(bundle / "Contents/MacOS/blur", "--self-test", cwd=stage)
+        sign_updates(stage, version, win)
+        for name in ASSETS:
+            shutil.move(stage / name, dest / name)
+    sums = dest / "SHA256SUMS.txt"
+    sums.write_text(
+        "".join(digest((dest / n).read_bytes()) + "  " + n + "\n" for n in ASSETS)
+    )
+    print(sums.read_text())
 
 
 def main():
@@ -242,37 +349,7 @@ def main():
     dest = args.output.resolve() / tag
     check(ROOT not in dest.parents, "Choose a directory outside the public repository")
     dest.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest) as tmp:
-        stage = Path(tmp)
-        for platform, name in [("Windows-x64", WIN), ("macOS-arm64", MAC)]:
-            package = pack / "dist" / f"Keyveil-{version}-preview-{platform}.zip"
-            clean = stage / (MAC if name == MAC else package.name)
-            sanitize(package, clean, app)
-            if name == WIN:
-                run(
-                    sys.executable,
-                    pack / "installer.py",
-                    "--archive",
-                    clean,
-                    "--makensis",
-                    nsis / "run-makensis",
-                    "--bootstrapper",
-                    nsis / "MicrosoftEdgeWebview2Setup.exe",
-                    "--output",
-                    stage / WIN,
-                )
-            else:
-                run("ditto", "-x", "-k", clean, stage / "check")
-                bundle = stage / "check" / package.stem / "blur.app"
-                run("codesign", "--verify", "--deep", "--strict", bundle)
-                run(bundle / "Contents/MacOS/blur", "--self-test", cwd=stage)
-        for name in (WIN, MAC):
-            shutil.move(stage / name, dest / name)
-    sums = dest / "SHA256SUMS.txt"
-    sums.write_text(
-        "".join(digest((dest / n).read_bytes()) + "  " + n + "\n" for n in (WIN, MAC))
-    )
-    print(sums.read_text())
+    prepare_assets(dest, win, version, app, nsis)
     if args.publish:
         publish(tag, version, head, dest, notes)
 
@@ -305,8 +382,7 @@ def publish(tag, version, head, dest, notes):
         "blur " + version,
         "--notes",
         notes,
-        dest / WIN,
-        dest / MAC,
+        *(dest / name for name in ASSETS),
         sums,
     )
     rid = output(
@@ -328,7 +404,7 @@ def publish(tag, version, head, dest, notes):
         {a["name"]: a["digest"] for a in assets}
         == {
             n: "sha256:" + digest((dest / n).read_bytes())
-            for n in (WIN, MAC, sums.name)
+            for n in (*ASSETS, sums.name)
         },
         "Draft asset verification failed",
     )

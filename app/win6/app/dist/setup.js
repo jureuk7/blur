@@ -35,7 +35,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
       check(mic,access==='granted',mac&&access==='unknown'?'허용':'설정 열기');
       micHint.textContent=!mac?'Windows 설정에서 마이크 접근을 확인하세요.':
         access==='granted'?'마이크 접근이 허용됐어요.':
-        access==='denied'?'시스템 설정에서 마이크 접근을 허용하세요.':'개인 모델을 녹음할 때만 필요해요.';
+        access==='denied'?'시스템 설정에서 마이크 접근을 허용하세요.':'개인 모델을 만들 때만 마이크를 써요.';
     }catch{
       if(id!==micRequest)return;
       if(request && access==='unknown' && mac){
@@ -43,7 +43,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
         return updateMic();
       }
       check(mic,false,'다시 확인');
-      micHint.textContent='권한을 확인하지 못했어요. 다시 시도하세요.';
+      micHint.textContent='마이크 권한을 확인하지 못했어요. 다시 시도해 주세요.';
     }finally{
       if(id===micRequest){checking=false;mic.disabled=false;}
     }
@@ -81,7 +81,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
     const missing=state?.ffmpeg===false;
     check(obs,installed,installed?'필터 추가 방법':upgrade?'업데이트':status==='available'?'설치':'상태 확인');
     check(model,personal.hasModel(),personal.hasModel()?'다시 만들기':'만들기');
-    el('welcomeModelHint').textContent=personal.hasModel()?'저장된 개인 모델이 있어요.':'내 키보드와 마이크에 맞춰요.';
+    el('welcomeModelHint').textContent=personal.hasModel()?'저장된 개인 모델이 있어요.':'내 목소리와 키보드 소리에 맞춰요.';
     el('welcomeFileHint').hidden=!missing;
     pick.disabled=busy || !ready || missing;
     obs.disabled=model.disabled=busy || !ready;
@@ -102,12 +102,12 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
     install.hidden=first || !available || selected;
     el('obsHint').textContent=({
       upgrade:selected
-        ? (first && version ? version+' 설치됨 · 0.6.17로 업데이트할 수 있어요.\n' : '')+'이전 버전을 백업한 뒤 업데이트해요.'
-        :'0.6.17로 업데이트할 수 있어요.',
-      installed:state?.obsRunning===false?'OBS를 열고 마이크에 Keyveil 필터가 있는지 확인해 주세요.':'OBS 마이크에 Keyveil 필터가 하나만 있는지 확인해 주세요.',
+        ? (first && version ? version+' 설치됨 · 0.6.23로 업데이트할 수 있어요.\n' : '')+'기존 플러그인을 백업한 뒤 새 버전을 설치해요.'
+        :'0.6.23로 업데이트할 수 있어요.',
+      installed:state?.obsRunning===false?'OBS를 열고 마이크에 blur 필터가 있는지 확인해 주세요.':'OBS 마이크에 blur 필터가 하나만 있는지 확인해 주세요.',
       conflict:'같은 이름의 플러그인이 있어요. 해당 파일을 다른 폴더로 옮긴 뒤 설정을 다시 열어 주세요.',
       unsupported:'이 컴퓨터에는 플러그인을 설치할 수 없어요.',
-      available:selected?'플러그인을 설치한 뒤 OBS에서 마이크에 Keyveil 필터를 추가해 주세요.':'방송 중에 키보드 소리를 바꾸는 마이크 필터예요.'
+      available:selected?'플러그인을 설치한 뒤 OBS에서 마이크에 blur 필터를 추가해 주세요.':'방송 중에 마이크에 들어오는 타건음을 가려줘요.'
     })[status] || (ready?'설치 상태를 확인할 수 없어요.':'설치 상태 확인 중…');
     el('obsFormat').hidden=!selected;
     live.setInstalled(installed && state?.obsRunning!==false);
@@ -214,7 +214,7 @@ function createSetup({tauri, mac, personal, openFile, startEditor, setEditorVisi
   };
   pick.onclick=async()=>{await leave();openFile();};
   // Only an explicit setup action should interrupt the user. OBS is never
-  // closed by Keyveil. A native recheck also protects against launch races.
+  // closed by blur. A native recheck also protects against launch races.
   function currentView(){
     return !welcome.hidden || (!panel.hidden && el('personalSetup').hidden);
   }

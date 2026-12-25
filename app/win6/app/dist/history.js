@@ -171,7 +171,7 @@ function createHistory({tauri, mac, visibleName, onOpen, onNew, onCompare, onErr
     try {
       await pendingRename;
       const result = await invoke(cmd, item ? {id:item.id} : undefined);
-      if (request !== rev || cmd === 'history_reveal') return;
+      if (request !== rev || cmd === 'history_reveal' || cmd === 'history_open') return;
       rows = result;
       if (!rows.some(r => r.id === currentId)) currentId = '';
       if (!rows.length) search.value = '';
@@ -179,7 +179,7 @@ function createHistory({tauri, mac, visibleName, onOpen, onNew, onCompare, onErr
       draw();
     } catch (error) {
       closeDrawer();
-      onError(cmd === 'history_reveal' ? '폴더를 열 수 없어요.' : '기록을 지우지 못했어요.', error);
+      onError(cmd === 'history_open' ? '파일을 열지 못했어요.' : cmd === 'history_reveal' ? '폴더를 열 수 없어요.' : '기록을 지우지 못했어요.', error);
     } finally {
       if (request === rev) list.removeAttribute('aria-busy');
       changing = false;
@@ -210,6 +210,7 @@ function createHistory({tauri, mac, visibleName, onOpen, onNew, onCompare, onErr
     hideMenu(); closeDrawer();
     if (item && !busy && !changing) onCompare(item);
   });
+  byId('historyOpen').addEventListener('click', () => act('history_open', menuItem));
   byId('historyReveal').addEventListener('click', () => act('history_reveal', menuItem));
   for (const event of ['pointerdown','focusin']) document.addEventListener(event, e => {
     if (!menu.hidden && !menu.contains(e.target) && !menuButton?.contains(e.target)) hideMenu();

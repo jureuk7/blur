@@ -31,7 +31,7 @@ function createMicrophonePicker({invoke,channel,refresh,changed}){
   const meter=$('inputMeter'),message=$('inputMessage');
   const missing='마이크 연결이 끊겼어요. 다시 연결하거나 다른 마이크를 골라 주세요.';
   const empty='연결된 마이크가 없어요. 마이크를 연결한 뒤 목록을 새로고침해 주세요.';
-  const denied='시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 blur을 허용해 주세요.';
+  const denied='시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 blur의 마이크 접근을 허용해 주세요.';
   const silent='소리가 들리지 않아요. 음소거를 풀거나 다른 마이크를 골라 주세요.';
   const detected='소리가 들어와요.';
   const idle='';

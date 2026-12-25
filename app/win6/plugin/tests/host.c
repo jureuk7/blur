@@ -93,7 +93,7 @@ int main(int argc, char **argv)
     };
     ASSERT_OK(h.mic && h.fx && obs_obj_get_data(h.fx));
     const char *name = obs_source_get_display_name("replayguard_mask_v05");
-    ASSERT_OK(name && strstr(name, "Keyveil · 타건음 변환") && strstr(name, "0.6.17"));
+    ASSERT_OK(name && strstr(name, "blur · 타건음 변환") && strstr(name, "0.6.23"));
     h.pcm = (struct obs_source_audio) {
         .data = {(const uint8_t *)h.left, (const uint8_t *)h.right},
         .format = AUDIO_FORMAT_FLOAT_PLANAR, .timestamp = os_gettime_ns(),

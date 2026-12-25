@@ -3,9 +3,11 @@
 use rustfft::{num_complex::Complex32 as C, Fft, FftPlanner};
 use std::sync::Arc;
 mod bridge;
+mod burst;
 mod context;
 mod continuity;
 pub mod hybrid;
+mod impact;
 mod limiter;
 pub mod overlap;
 pub mod personal;
@@ -86,6 +88,9 @@ pub struct Processor {
     ready: [f32; H],
     at: usize,
     texture: Texture,
+    burst: burst::Burst,
+    impact: impact::Residual,
+    scores: hybrid::Scores,
     context: context::Context,
     protect: voice::Speech,
     continuity: continuity::Continuity,
@@ -152,6 +157,9 @@ impl Processor {
             ready: [0.; H],
             at: 0,
             texture: Texture::new(),
+            burst: Default::default(),
+            impact: Default::default(),
+            scores: Default::default(),
             context: context::Context::new(),
             protect: voice::Speech::new(),
             continuity: continuity::Continuity::default(),
@@ -243,6 +251,9 @@ impl Processor {
         self.protect.reset();
         self.continuity = continuity::Continuity::default();
         self.texture.reset();
+        self.burst.reset();
+        self.impact = Default::default();
+        self.scores = Default::default();
         self.tap_low = 0.;
         self.tap_band.fill(0.);
         self.mix = if self.replace { 1. } else { 0.5 };
@@ -418,6 +429,12 @@ impl Processor {
         // short impact and a vowel coincide. Retain high-confidence frequency
         // bands and let the speech envelope decay over several hops.
         let mut voice = speech / total;
+        self.scores = hybrid::Scores {
+            keyboard: guard.keyboard,
+            voice: guard.voice,
+            unvoiced,
+            ..Default::default()
+        };
         let base_score = voice;
         let mut calibrated = None;
         if let Some(m) = self.model.as_ref() {

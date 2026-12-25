@@ -1,7 +1,7 @@
 {
   "productName": "blur",
   "identifier": "local.replayguard.desktop",
-  "version": "0.6.20",
+  "version": "0.6.23",
   "build": {
     "frontendDist": "dist"
   },
@@ -29,9 +29,22 @@
   },
   "bundle": {
     "active": false,
+    "publisher": "blur",
     "icon": [
       "icons/icon.ico",
       "icons/icon.png"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/jureuk7/blur/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBEMjFCQjAwQjI1OUE2M0UKUldRK3BsbXlBTHNoRGREY0RUT1ZOUUQrQm5iYzM2L3BCUWhoRDJ6MUt0OGt5RGhtZXUvWGdocWgK",
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

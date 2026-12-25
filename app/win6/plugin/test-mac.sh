@@ -17,7 +17,7 @@ build/test-host "$PWD/build/fault.so" "$PWD/data" 48000 1
 if [ "${1:-}" = fault ]; then exit; fi
 export MACOSX_DEPLOYMENT_TARGET=13.0
 cargo build --locked --release --target-dir target
-cc_obs -bundle filter.c target/release/librgmask.a -framework CoreFoundation -Wl,-dead_strip -o build/replayguard-mask.so
+cc_obs -bundle filter.c target/release/librgmask.a -framework CoreFoundation -Wl,-dead_strip -o build/blur.so
 for rate in 48000 44100 96000; do
-    build/test-host "$PWD/build/replayguard-mask.so" "$PWD/data" "$rate" 0
+    build/test-host "$PWD/build/blur.so" "$PWD/data" "$rate" 0
 done

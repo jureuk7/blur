@@ -38,6 +38,7 @@
   <script defer src="tracks.js"></script>
   <script defer src="miclist.js"></script>
   <script defer src="video-preview.js"></script>
+  <script defer src="updates.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -80,7 +81,7 @@
             <span class="taskIcon" aria-hidden="true">
               <svg><use href="#microphone"/></svg><svg><use href="#tick"/></svg>
             </span>
-            <span class="taskText"><strong>OBS 플러그인<em>권장</em></strong><span id="welcomeObsHint">생방송 중 타건음을 실시간으로 흐려요.</span></span>
+            <span class="taskText"><strong>OBS 플러그인<em>권장</em></strong><span id="welcomeObsHint">생방송 중에 타건음을 실시간으로 가려줘요.</span></span>
             <span class="taskAction">설치</span>
           </button>
         </li>
@@ -89,7 +90,7 @@
             <span class="taskIcon" aria-hidden="true">
               <svg><use href="#accessIcon"/></svg><svg><use href="#tick"/></svg>
             </span>
-            <span class="taskText"><strong>마이크 권한</strong><span id="welcomeMicHint">개인 모델을 녹음할 때만 필요해요.</span></span>
+            <span class="taskText"><strong>마이크 권한</strong><span id="welcomeMicHint">개인 모델을 만들 때만 마이크를 써요.</span></span>
             <span class="taskAction">허용</span>
           </button>
         </li>
@@ -98,7 +99,7 @@
             <span class="taskIcon" aria-hidden="true">
               <svg><use href="#pair"/></svg><svg><use href="#tick"/></svg>
             </span>
-            <span class="taskText"><strong>개인 모델<em>선택</em></strong><span id="welcomeModelHint">내 키보드와 마이크에 맞춰요.</span></span>
+            <span class="taskText"><strong>개인 모델<em>선택</em></strong><span id="welcomeModelHint">내 목소리와 키보드 소리에 맞춰요.</span></span>
             <span class="taskAction">만들기</span>
           </button>
         </li>
@@ -152,13 +153,14 @@
    </section>
    <div id="sidebarTools">
    <button id="obsShortcut" type="button" aria-controls="setupContent"><svg aria-hidden="true"><use href="#microphone"/></svg>OBS 필터</button>
-   <button id="settings" type="button" aria-pressed="false" aria-controls="setupPanel"><svg aria-hidden="true"><use href="#gear"/></svg>설정</button>
+   <button id="settings" type="button" aria-pressed="false" aria-controls="setupPanel"><svg aria-hidden="true"><use href="#gear"/></svg>설정<span id="updateBadge" hidden>업데이트</span></button>
    </div>
  </aside>
  <div id="sidebarGrip" role="separator" tabindex="0" aria-label="사이드바 너비 조절" aria-orientation="vertical"
       aria-controls="sidebar" title="두 번 클릭하면 기본 너비로 돌아가요." data-tauri-drag-region="false"></div>
  <div id="historyMenu" role="group" aria-label="더보기" hidden>
    <button id="historyCompare"><svg aria-hidden="true"><use href="#pair"/></svg>원본과 비교</button>
+   <button id="historyOpen"><svg aria-hidden="true"><use href="#playIcon"/></svg>저장한 파일 열기</button>
    <button id="historyReveal"><svg aria-hidden="true"><use href="#folder"/></svg><span id="revealLabel">저장 위치 보기</span></button>
    <button id="historyRemove"><svg aria-hidden="true"><use href="#trash"/></svg>목록에서 지우기</button>
  </div>
@@ -177,7 +179,7 @@
      </span>
     </button>
     <div id="trackPrompt">
-      <span id="micListHint">게임 소리나 음악이 섞이지 않은 트랙이 좋아요.</span>
+      <span id="micListHint">목소리와 키보드 소리만 들리는 트랙을 골라 주세요.</span>
       <button id="micListOpen" type="button" class="secondary" aria-haspopup="dialog" aria-controls="micListDialog"><svg aria-hidden="true"><use href="#playIcon"/></svg>트랙별로 듣기</button>
     </div>
     <div class="signal" id="signal" role="group" aria-label="소리 비교" hidden>
@@ -204,7 +206,7 @@
    </div>
    <fieldset id="options" hidden>
     <legend class="sr">트랙과 내보내기 설정</legend>
-    <span class="sr" id="formatInfo">선택한 소리를 한 트랙으로 합쳐요. MKV는 편집용 트랙을 따로 담을 수도 있어요.</span>
+    <span class="sr" id="formatInfo">고른 소리는 한 트랙으로 합쳐요. MKV는 편집할 때 쓸 트랙을 따로 남길 수도 있어요.</span>
     <div class="rows">
     <div class="row">
       <div class="micLabel"><label for="mic" class="setting">마이크 트랙</label><span id="micInfo"></span></div>
@@ -217,8 +219,8 @@
       <div class="modeCopy">
         <span class="setting" id="soundLabel">키보드 소리</span>
         <p id="soundHint" aria-live="polite">
-          <span>원래 소리를 줄이고 다른 리듬으로 채워요.</span>
-          <span aria-hidden="true">다른 리듬의 타건음을 작게 넣어요.</span>
+          <span>키보드 소리는 살리고 리듬을 바꿔요.</span>
+          <span aria-hidden="true">바꾼 타건음을 더 작게 들려줘요.</span>
         </p>
       </div>
       <div class="segments" role="radiogroup" aria-labelledby="soundLabel" aria-describedby="soundHint">
@@ -253,6 +255,10 @@
    <div class="status">
      <div id="normal"></div>
      <div id="feedback" role="status" aria-live="polite" hidden><strong id="message"></strong><span id="detail"></span></div>
+     <div id="savedActions" hidden>
+       <button type="button" class="secondary" id="openSaved"><svg aria-hidden="true"><use href="#playIcon"/></svg>파일 열기</button>
+       <button type="button" class="secondary" id="revealSaved"><svg aria-hidden="true"><use href="#folder"/></svg>폴더 열기</button>
+     </div>
      <progress id="bar" max="100" aria-label="저장 진행률" hidden></progress>
    </div>
    <div id="editorActions" hidden>
@@ -285,13 +291,37 @@
       <div>
         <details id="privacyInfo">
           <summary>개인정보와 삭제 방법</summary>
-          <p>영상과 마이크 소리는 이 기기에서 처리해요. 앱과 OBS 필터는 파일이나 녹음을 개발자에게 보내지 않아요.</p>
+          <p>영상과 마이크 소리는 이 컴퓨터에서 처리해요. 업데이트를 확인하거나 받을 때는 GitHub에 연결해요. 영상이나 녹음은 보내지 않아요.</p>
           <p>최근 작업에는 제목, 파일 위치와 설정이 최대 50개 남아요. ‘목록 지우기’를 눌러도 원본과 저장한 파일은 남아요.</p>
-          <p>원본 녹음은 저장하지 않아요. 모델 이름과 사용 여부, 소리 특징은 이 기기에 저장해요. ‘내 타건음 재조합’을 선택하면 짧게 잘라 섞은 타건음도 모델에 저장해요. 모델을 삭제한 뒤 OBS를 다시 시작하면 기본 모델로 돌아가요.</p>
+          <p>원본 녹음은 저장하지 않아요. 이 컴퓨터에는 모델 이름과 사용 여부, 녹음에서 추린 소리의 특징을 저장해요. ‘내 키보드 소리로 바꾸기’를 선택하면 짧게 잘라 섞은 타건음도 모델에 저장해요. 모델을 삭제한 뒤 OBS를 다시 시작하면 기본 모델로 돌아가요.</p>
           <p class="windowsOnly">Windows에서 앱을 설치할 때 Microsoft나 GitHub에서 필요한 도구를 내려받을 수 있어요. 앱을 제거해도 최근 작업과 개인 모델은 남아요.</p>
         </details>
         <p id="needTools" hidden></p>
       </div>
+    </div>
+  </section>
+  <section class="settingsGroup" id="updateSettings" aria-labelledby="updateTitle">
+    <h1 id="updateTitle">앱 업데이트</h1>
+    <div class="prefRow">
+      <div>
+        <h2 id="installedVersion">blur</h2>
+        <p id="updateStatus" role="status" hidden></p>
+      </div>
+      <button type="button" class="secondary" id="updateAction">업데이트 확인</button>
+    </div>
+    <div class="prefRow">
+      <div>
+        <h2 id="checkLabel">새 버전 자동 확인</h2>
+        <p id="checkHint">앱을 열 때와 하루에 한 번 GitHub에서 새 버전을 확인해요.</p>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoCheck" role="switch" aria-labelledby="checkLabel" aria-describedby="checkHint" checked><span aria-hidden="true"></span></label>
+    </div>
+    <div class="prefRow" id="autoInstallRow">
+      <div>
+        <h2 id="installLabel">앱을 열 때 자동으로 설치</h2>
+        <p id="installHint">업데이트가 끝나면 blur를 다시 열어요. OBS를 쓰고 있거나 편집을 시작했다면 설치를 미뤄요.</p>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoInstall" role="switch" aria-labelledby="installLabel" aria-describedby="installHint"><span aria-hidden="true"></span></label>
     </div>
   </section>
   <section class="settingsGroup" id="personalSettings" aria-labelledby="personalTitle">
@@ -305,7 +335,7 @@
       <label id="personalSwitch" class="switch" hidden><input type="checkbox" id="personalEnable" role="switch" aria-label="개인 모델 사용"><span aria-hidden="true"></span></label>
     </div>
     <div id="personalManage" hidden>
-      <p>모델을 바꿨다면 방송이나 녹화를 마친 뒤 OBS를 다시 시작해 주세요.</p>
+      <p>새 모델은 OBS를 다시 열 때부터 적용돼요. 방송이나 녹화를 마친 뒤 다시 열어 주세요.</p>
       <div class="modelButtons">
         <button type="button" class="quiet" id="personalRemove" aria-haspopup="dialog">삭제</button>
         <button type="button" class="secondary" id="personalReplace">다시 만들기</button>
@@ -347,7 +377,7 @@
          <button type="button" aria-label="4단계 확인" title="확인"></button>
        </nav>
        <section id="micSetup" hidden aria-labelledby="inputHeading">
-         <h2 id="inputHeading" tabindex="-1">방송용 마이크를 골라 주세요</h2>
+         <h2 id="inputHeading" tabindex="-1">방송에 쓰는 마이크를 골라 주세요</h2>
          <div class="inputRow">
            <div class="choice">
              <svg class="inputIcon" aria-hidden="true"><use href="#microphone"/></svg>
@@ -373,7 +403,7 @@
            <label for="modelName">모델 이름</label>
            <input id="modelName" type="text" maxlength="32" placeholder="예) 서재 마이크" autocomplete="off" spellcheck="false">
          </div>
-         <label class="tapOption"><input type="checkbox" id="modelTaps"><span>내 타건음 재조합<small>키보드 녹음을 짧게 잘라 섞은 소리를 이 기기의 개인 모델에 저장해요. 원본 녹음은 저장하지 않아요.</small></span></label>
+         <label class="tapOption"><input type="checkbox" id="modelTaps"><span>내 키보드 소리로 바꾸기<small>녹음한 타건음을 짧게 잘라 섞은 뒤 개인 모델에 넣어요. 녹음 원본은 남기지 않아요.</small></span></label>
        </section>
        <div id="modelSubmit">
          <p id="modelHint" role="status"></p>
@@ -494,16 +524,25 @@
     </div>
     <div class="obsFilters">
       <strong>마이크/Aux 필터</strong>
-      <div class="obsList"><div><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Keyveil · 타건음 변환</div></div>
+      <div class="obsList"><div><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>blur · 타건음 변환</div></div>
       <div class="obsPlus">＋</div>
-      <div class="obsMenu">소음 억제<div>Keyveil · 타건음 변환</div>컴프레서</div>
-      <div class="obsPrompt">필터 이름<div>Keyveil · 타건음 변환</div><span>확인</span></div>
+      <div class="obsMenu">소음 억제<div>blur · 타건음 변환</div>컴프레서</div>
+      <div class="obsPrompt">필터 이름<div>blur · 타건음 변환</div><span>확인</span></div>
     </div>
     <svg class="obsPointer" viewBox="0 0 24 28"><path d="M2 2 21 16 12 17 7 25Z" fill="white" stroke="#121319" stroke-width="2" stroke-linejoin="round"/></svg>
   </div>
   <div class="guideNav"><span id="guideCount"></span><button id="guidePlay" class="quiet"></button></div>
   <p id="guideText" aria-live="polite"></p>
   <div class="dialogActions"><button class="secondary" id="guidePrev">이전</button><button class="primary" id="guideNext">다음</button></div>
+</dialog>
+<dialog id="updateDialog" aria-labelledby="updateHeading" aria-describedby="updateHint">
+  <h1 id="updateHeading"></h1>
+  <p id="updateHint" role="status"></p>
+  <progress id="updateBar" max="100" aria-label="업데이트 진행률" hidden></progress>
+  <div class="dialogActions">
+    <button type="button" class="secondary" id="updateLater" autofocus>나중에</button>
+    <button type="button" class="primary" id="installUpdate">업데이트</button>
+  </div>
 </dialog>
 <dialog id="obsGuard" aria-labelledby="obsGuardTitle" aria-describedby="obsGuardHint">
   <h1 id="obsGuardTitle"></h1>
@@ -630,43 +669,44 @@
   <section id="recordHelp" hidden><h2>개인 모델 만들기</h2>
     <p>게임과 음악 소리를 잠시 끄고 방송용 마이크를 고르세요. ‘마이크 테스트’는 최대 10초 동안 음량만 확인해요.</p>
     <p>‘녹음 시작’을 누르면 3초 뒤에 녹음을 시작해요. 목소리와 키보드 소리를 각각 6초 이상 녹음한 뒤 ‘녹음 완료’를 눌러 주세요.</p>
-    <p>보라색은 예문을 8초에 걸쳐 읽는 속도예요. 편한 속도로 읽으세요. 15초 넘게 녹음하면 소리가 가장 많이 담긴 15초 구간만 골라 사용해요.</p>
+    <p>보라색 표시를 따라가거나 평소 속도로 읽으세요. 녹음이 15초를 넘으면 소리가 가장 잘 담긴 15초만 써요.</p>
     <p>마이크를 바꾸려면 녹음 버튼 아래의 마이크 이름을 누르세요. 목소리와 키보드 소리는 같은 마이크로 녹음해 주세요.</p>
   </section>
   <section><h2>마이크 트랙 고르기</h2>
-    <p>‘트랙별로 듣기’에서 게임이나 음악 없이 마이크만 녹음된 트랙을 골라 주세요. 재생 중에 ‘원본’과 ‘처리 후’를 누르면 같은 지점에서 소리를 바꿔 들을 수 있어요.</p>
+    <p>‘트랙별로 듣기’를 누르고 목소리와 타건음만 들리는 트랙을 고르세요. 재생 중에 ‘원본’과 ‘처리 후’를 번갈아 누르면 같은 부분을 비교할 수 있어요.</p>
   </section>
   <section><h2>듣고 싶은 구간 고르기</h2>
     <p>시간 막대의 양끝을 끌면 길이가 바뀌고, 가운데를 끌면 구간이 이동해요. 파형 위에서 드래그하거나 시간을 직접 입력하면 더 정밀하게 고를 수 있어요.</p>
-    <p>‘전체’를 누르면 선택이 풀려요. 구간을 골라도 저장할 때는 파일 전체를 처리해요.</p>
+    <p>구간 선택은 미리듣기에만 적용돼요. ‘전체’를 누르면 선택이 풀려요.</p>
   </section>
   <section><h2>개인 모델</h2>
-    <p>시작 화면에서 ‘개인 모델 만들기’를 누르거나 설정의 ‘개인 모델’에서 시작하세요. 같은 마이크로 목소리와 키보드 소리를 각각 6초 이상 녹음한 뒤 ‘녹음 완료’를 누르세요. ‘적용 전 비교’를 누르고 말하면서 키보드를 쳐 보세요. 같은 녹음으로 원본과 기본 모델, 개인 모델을 비교할 수 있어요. 비교할 때는 ‘바꾸기’ 모드를 써요. OBS에는 방송이나 녹화를 마치고 다시 시작하면 반영돼요.</p>
+    <p>시작 화면에서 ‘개인 모델 만들기’를 누르거나 설정의 ‘개인 모델’에서 시작하세요. 같은 마이크로 목소리와 키보드 소리를 각각 6초 이상 녹음한 뒤 ‘녹음 완료’를 누르세요. ‘적용 전 비교’를 누르고 말하면서 키보드를 쳐 보세요. 같은 녹음으로 원본과 기본 모델, 개인 모델을 비교할 수 있어요. 비교할 때는 ‘바꾸기’ 모드를 써요. 방송이나 녹화가 끝나고 OBS를 다시 열면 새 모델이 적용돼요.</p>
   </section>
   <section><h2>키보드 소리</h2>
-    <p>‘바꾸기’는 원래 키보드 소리를 줄이고 다른 리듬의 키보드 소리를 넣어요. ‘줄이기’는 새로 넣는 소리를 더 작게 들려줘요. 두 모드 모두 원래 소리가 일부 남을 수 있어요.</p>
+    <p>타건음을 살리려면 ‘바꾸기’를, 소리를 더 낮추려면 ‘줄이기’를 고르세요. 두 모드 모두 타건음의 리듬을 바꾸지만 원래 소리가 조금 남을 수 있어요.</p>
   </section>
   <section><h2>영상 미리보기</h2>
-    <p>저장하기 전에 선택한 구간을 편집한 소리와 함께 영상으로 확인해요. 10초씩 앞뒤로 이동할 수 있어요.</p>
+    <p>저장하기 전에 바꾼 소리와 영상을 함께 확인하세요. 앞뒤로 10초씩 이동할 수 있어요.</p>
   </section>
   <section><h2>저장할 소리</h2>
-    <p>기본으로 편집한 마이크와 선택한 배경음을 한 트랙으로 합쳐요. MKV에서 편집용 트랙도 저장하면 선택한 배경음의 원본이 파일에 남아요.</p>
+    <p>마이크 소리와 선택한 배경음을 한 트랙으로 합쳐요. MKV에서 편집용 트랙도 저장하면 선택한 배경음의 원본이 파일에 남아요.</p>
     <p>‘함께 저장할 소리’에서도 시간 막대를 드래그하면 여러 트랙의 같은 부분을 들어볼 수 있어요. 원래 마이크가 섞인 트랙을 함께 저장하면 타건음도 다시 들어가요. 전체 구간을 검사해도 겹친 소리를 놓칠 수 있어요. 확신이 없으면 마이크만 저장하세요. 원본 파일은 그대로 남아요.</p>
   </section>
   <section><h2 class="compareLabel">상세 비교</h2>
     <p>스페이스바로 재생하고 A와 B를 눌러 두 소리를 번갈아 들어보세요. 파형과 주파수는 재생 위치에 맞춰 최대 10초씩 바뀌어요.</p>
-    <p>‘처리 후’는 지금 설정으로 만든 소리예요. ‘저장본’은 실제로 저장한 파일에서 가져와요. 게임 소리도 함께 골랐다면 양쪽에 모두 들려요.</p>
+    <p>‘처리 후’에서는 지금 설정으로 바꾼 소리를, ‘저장본’에서는 저장한 파일의 소리를 들을 수 있어요. 게임 소리도 함께 골랐다면 양쪽에 모두 들려요.</p>
     <p>RMS는 화면에 보이는 구간의 소리 크기를, 피크는 가장 큰 순간의 값을 나타내요. 표의 차이는 B에서 A를 뺀 값이에요. 목소리와 배경음도 포함돼요.</p>
   </section>
   <section><h2>저장</h2>
     <p>‘영상’을 고르면 MKV, MP4, MOV로 저장할 수 있어요. 첫 번째 영상 트랙과 선택한 소리만 저장하고 자막은 제외해요. MP4나 MOV로 저장할 수 없는 영상은 MKV로 저장해 주세요.</p>
     <p>소리만 필요하면 ‘오디오’를 선택하고 M4A, MP3, WAV, FLAC 중에서 고르세요.</p>
     <p>원래 키보드 소리가 남을 수 있고 화면에 나온 글자는 그대로 보여요. 올리기 전에 한 번 더 확인해 주세요.</p>
+    <p>저장을 마치면 ‘파일 열기’로 결과를 바로 재생하거나 ‘폴더 열기’로 저장 위치를 확인할 수 있어요.</p>
   </section>
   <section><h2>최근 작업</h2>
-    <p>이 기기에 최근 작업 50개의 파일 위치와 설정을 저장해요. 목록에서 파일을 고르면 저장할 때 쓰던 설정으로 다시 열려요.</p>
+    <p>최근 작업은 이 컴퓨터에 50개까지 남아요. 작업을 누르면 당시 설정으로 원본이 열려요. 저장한 결과를 보려면 작업 옆의 더보기에서 ‘저장한 파일 열기’를 누르세요.</p>
   </section>
-  <span class="about">blur 0.6.20 Preview</span>
+  <span class="about">blur 0.6.23 Preview</span>
   </div>
 </dialog>
 </body></html>

@@ -27,7 +27,7 @@ const DEVICE: &str =
 const DEVICE: &str = "마이크를 사용할 수 없어요. 연결 상태와 Windows 설정의 데스크톱 앱 마이크 접근 권한을 확인해 주세요.";
 const MISSING: &str = "마이크 연결이 끊겼어요. 다시 연결하거나 다른 마이크를 골라 주세요.";
 #[cfg(target_os = "macos")]
-const DENIED: &str = "시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 blur을 허용해 주세요.";
+const DENIED: &str = "시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 blur의 마이크 접근을 허용해 주세요.";
 
 #[derive(serde::Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -313,6 +313,10 @@ pub(super) struct Recorder {
     hardware: Arc<Mutex<()>>,
 }
 impl Recorder {
+    pub(super) fn is_active(&self) -> bool {
+        self.job.lock().map_or(true, |job| job.is_some())
+    }
+
     fn start(&self, kind: String, device: InputDevice) -> Answer<u32> {
         let mut job = self.job.lock().map_err(|_| DEVICE)?;
         // A reloaded webview cannot poll an abandoned session. Failed jobs
@@ -463,6 +467,7 @@ pub(super) async fn personal_record_start(
     device_id: String,
 ) -> Answer<u32> {
     tauri::async_runtime::spawn_blocking(move || {
+        let _lease = super::acquire(&app)?;
         let device = select_device(native::inputs()?, &device_id)?;
         app.state::<Recorder>().start(kind, device)
     })

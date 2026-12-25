@@ -165,6 +165,84 @@ fn find(dir: &Path, id: &str) -> Answer<Entry> {
         .ok_or_else(|| MISSING.into())
 }
 
+/// A successful export is usable even if writing the history file failed.
+/// The renderer does not get a general-purpose "open path" command.
+#[derive(Clone)]
+pub(super) struct SavedOutput {
+    path: PathBuf,
+    stamp: (u64, SystemTime),
+}
+
+impl SavedOutput {
+    pub(super) fn new(path: &Path) -> Answer<Self> {
+        let ext = path.extension().and_then(|ext| ext.to_str()).unwrap_or_default().to_ascii_lowercase();
+        if !local_file_path(path) || rg_media::ExportFormat::from_extension(&ext).is_none()
+            || !fs::symlink_metadata(path).is_ok_and(|m| m.is_file()) {
+            return Err(REVEAL_ERROR.into());
+        }
+        Ok(Self { path: path.to_owned(), stamp: output_stamp(path)? })
+    }
+
+    fn open(&self, folder: bool) -> Answer<()> {
+        if Self::new(&self.path)?.stamp != self.stamp {
+            return Err("저장한 뒤 파일이 바뀌었어요. 폴더에서 파일을 확인해 주세요.".into());
+        }
+        if folder {
+            return reveal_file(&self.path);
+        }
+        tauri_plugin_opener::open_path(&self.path, None::<&str>)
+            .map_err(|_| "파일을 열지 못했어요. 이 형식을 재생할 앱이 있는지 확인해 주세요.".into())
+    }
+}
+
+#[tauri::command]
+pub(super) async fn open_export(app: AppHandle, folder: bool) -> Answer<()> {
+    let saved = app.state::<std::sync::Arc<Session>>().last_export.lock()
+        .map_err(|_| REVEAL_ERROR)?.clone().ok_or(REVEAL_ERROR)?;
+    tauri::async_runtime::spawn_blocking(move || saved.open(folder)).await.map_err(|_| REVEAL_ERROR)?
+}
+
+#[tauri::command]
+pub(super) async fn history_open(app: AppHandle, id: String) -> Answer<()> {
+    with_history(app, move |dir| {
+        let entry = find(dir, &id)?;
+        entry.validate()?;
+        let output = SavedOutput::new(&entry.output)?;
+        if Some(output.stamp) != entry.output_stamp {
+            return Err("저장했을 때와 같은 파일인지 확인할 수 없어요. 폴더에서 직접 열어 주세요.".into());
+        }
+        output.open(false)
+    }).await
+}
+
+#[cfg(test)]
+mod saved_output_tests {
+    use super::*;
+
+    #[test]
+    fn only_an_unchanged_media_export_can_be_opened() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("내 영상 & clip.MP4");
+        fs::write(&file, "media").unwrap();
+        let saved = SavedOutput::new(&file).unwrap();
+        fs::write(&file, "replacement").unwrap();
+        assert!(saved.open(false).is_err());
+        fs::remove_file(&file).unwrap();
+        assert!(saved.open(true).is_err());
+        for name in ["test", "movie.mp4.exe", "music.m4a.url"] {
+            let file = dir.path().join(name);
+            fs::write(&file, []).unwrap();
+            assert!(SavedOutput::new(&file).is_err());
+        }
+        assert!(SavedOutput::new(Path::new("relative.mp4")).is_err());
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(dir.path().join("test"), &file).unwrap();
+            assert!(SavedOutput::new(&file).is_err());
+        }
+    }
+}
+
 fn output_stamp(path: &Path) -> Answer<(u64, SystemTime)> {
     let meta = path.metadata().map_err(|_| REVEAL_ERROR)?;
     if !meta.is_file() {

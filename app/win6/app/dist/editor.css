@@ -60,3 +60,18 @@
   #editorActions{gap:7px}
   #editorActions :is(.secondary,#save){padding-inline:9px}
 }
+
+#savedActions{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 1px 1px}
+#savedActions .secondary{height:var(--tap);padding:0 10px;gap:5px;font-size:12.5px;color:var(--ink)}
+#savedActions svg{width:14px;height:14px}
+#editorFooter:has(#savedActions:not([hidden])){align-items:flex-end}
+#editorFooter:has(#savedActions:not([hidden])) .status{flex-basis:184px}
+#editorFooter:has(#savedActions:not([hidden])) #editorActions{margin-left:auto}
+#feedback.success{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#feedback.success #detail{min-width:0;flex:1 1 80px;margin:0;max-height:none}
+@container(max-width:585px){
+  #editorFooter:has(#savedActions:not([hidden])) .status{flex-basis:144px}
+  #savedActions svg{display:none}
+  #savedActions .secondary{padding-inline:9px}
+  #editorFooter:has(#savedActions:not([hidden])) #editorActions svg{display:none}
+}

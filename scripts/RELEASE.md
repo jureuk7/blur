@@ -14,7 +14,21 @@
 python3 -B scripts/release.py --builder "$BLUR_BUILDER" --nsis "$BLUR_NSIS" --output "$HOME/blur-builds"
 ```
 
-기본 동작은 빌드와 검사까지입니다. `--publish`를 추가하면 새로 빌드한 두 파일과 SHA256SUMS.txt만 초안에 올리고 서버 해시가 모두 일치해야 공개합니다. 같은 버전은 덮어쓰지 않습니다. `--pack-only`는 이미 생성된 내부 패키지로 로컬 검사를 반복하는 옵션이며 자동 공개와 함께 쓸 수 없습니다. 내부 패키지와 빌드 디렉터리는 별도로 올리지 마세요.
+기본 동작은 빌드와 검사까지입니다. `--publish`를 추가하면 설치 파일 두 개와 Mac 업데이트용 압축 파일, latest.json, SHA256SUMS.txt만 초안에 올리고 서버 해시가 모두 일치해야 공개합니다. 같은 버전은 덮어쓰지 않습니다. `--pack-only`는 이미 생성된 내부 패키지로 로컬 검사를 반복하는 옵션이며 자동 공개와 함께 쓸 수 없습니다. 내부 패키지와 빌드 디렉터리는 별도로 올리지 마세요.
+
+## 앱 업데이트
+
+빌드 머신에서 아래 명령으로 서명 도구를 준비합니다. 이미 설치했다면 `BLUR_TAURI_CLI`에 실행 파일의 절대 경로를 지정해도 됩니다.
+
+```sh
+npm install --prefix "$BLUR_BUILDER/win6/updater-cli" --ignore-scripts --save-exact @tauri-apps/cli@2.13.1
+```
+
+앱에 등록한 공개 키와 짝인 비밀 키는 저장소 밖의 `~/.config/blur-release/updater.key`에 두고 파일 권한을 600으로 설정하세요. 전용 러너에서 다른 경로를 쓰려면 `TAURI_SIGNING_PRIVATE_KEY_PATH`에 지정하세요. 키에 암호가 있다면 서명할 때만 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`로 제공하세요. 비밀 키를 잃어버리면 이전 앱은 새 키로 서명한 업데이트를 설치할 수 없으니 별도로 백업하세요.
+
+빌드할 때 Windows 설치 파일과 Mac의 `blur.app`만 담은 압축 파일에 버전을 포함해 서명합니다. `latest.json`에 두 서명과 태그별 다운로드 주소가 들어갑니다. 두 파일을 앱의 공개 키로 검증하고, 파일이나 버전이 바뀌면 거부하는지 확인한 뒤에만 배포합니다. 이 서명은 앱 내 업데이트용입니다. Windows 코드 서명과 macOS 공증은 별도로 진행하세요.
+
+0.6.23보다 오래된 앱은 한 번 직접 설치해야 합니다. 새 앱은 GitHub의 최신 정식 릴리즈에서 `latest.json`을 확인합니다. 자동 설치는 기본으로 꺼져 있으며 OBS 플러그인은 기존 설치 확인 절차를 따릅니다.
 
 ## GitHub Actions
 

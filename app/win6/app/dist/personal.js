@@ -131,7 +131,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
     train.disabled=tryModel.disabled||!name.value.trim();
     let message='';
     if(review){
-      if(mismatch)message='목소리와 키보드 소리를 다른 마이크로 녹음했어요.';
+      if(mismatch)message='두 녹음에 쓴 마이크가 달라요.';
       else if(!name.value.trim())message='모델 이름을 입력해 주세요.';
     }else if(row?.clip&&row.clip.totalDuration>row.clip.duration)
       message='소리가 가장 많이 담긴 15초 구간을 골랐어요.';
@@ -239,7 +239,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
     const find=s=>element.querySelector(s);
     const row={i:rows.length,kind,label,element,review,title:find('.sampleFilename'),
       record:find('.sampleRecord'),live:find('.recordLive'),clock:find('.recordTime'),state:find('.recordState'),header:find('h2'),
-      instruction:kind==='voice'?'키보드는 치지 말고 편하게 읽어 주세요':kind==='mixed'?'말하면서 키보드를 쳐 주세요':'말없이 키보드를 쳐 주세요',
+      instruction:kind==='voice'?'키보드에서 손을 떼고 편하게 읽어 주세요':kind==='mixed'?'말하면서 키보드를 쳐 주세요':'이번엔 말하지 말고 키보드만 쳐 주세요',
       play:find('.samplePlay'),finish:find('.recordFinish'),controls:find('.sampleControls'),
       error:find('.sampleError'),reviewPlay:review?.querySelector('.samplePlay'),version:0};
     element.dataset.kind=kind;
@@ -304,7 +304,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
     return row;
   }
   const voice=addRow('voice','목소리');
-  const typing=addRow('typing','키보드 소리','입력창은 필요 없어요.\n비밀번호나 개인정보는 입력하지 마세요.');
+  const typing=addRow('typing','키보드 소리','입력창을 열지 않아도 돼요.\n비밀번호나 개인정보는 입력하지 마세요.');
   const mixed=addRow('mixed','비교용 녹음','지금 녹음한 소리로만 비교해요.\n비밀번호나 개인정보는 입력하지 마세요.');
   function setStatus(data){
     status=data;
@@ -312,7 +312,7 @@ function createPersonalModel({tauri,visibleName,onChange,onCancel}){
     $('personalCreate').hidden=data.exists;
     $('personalManage').hidden=$('personalSwitch').hidden=!data.exists;
     toggle.checked=data.enabled;
-    summary.textContent=!data.exists?'방송용 마이크로 목소리와 키보드 소리를 따로 녹음해요.':data.enabled?'개인 모델을 사용하고 있어요.':'기본 모델을 사용하고 있어요.';
+    summary.textContent=!data.exists?'평소 쓰는 마이크로 목소리와 타건음을 차례로 녹음하세요.':data.enabled?'개인 모델을 사용하고 있어요.':'기본 모델을 사용하고 있어요.';
   }
   async function load(){
     lock(true);

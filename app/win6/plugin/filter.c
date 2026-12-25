@@ -5,10 +5,10 @@
 #include <math.h>
 
 OBS_DECLARE_MODULE()
-OBS_MODULE_USE_DEFAULT_LOCALE("replayguard-mask", "en-US")
+OBS_MODULE_USE_DEFAULT_LOCALE("blur", "en-US")
 MODULE_EXPORT const char *obs_module_description(void)
 {
-    return "Keyveil 0.6.17 preview | 48 kHz microphone filter with randomized keyboard texture";
+    return "blur 0.6.23 preview | 48 kHz microphone filter with randomized keyboard texture";
 }
 extern void *rgmask_create(bool *personal);
 extern void rgmask_destroy(void *);
@@ -113,9 +113,9 @@ static void *create(obs_data_t *s, obs_source_t *source)
         signal_handler_connect(f->signals, "enable", mark_reset, f);
     update(f, s);
     if (!f->processor)
-        blog(LOG_ERROR, "[Keyveil] Could not initialize the mask. Muting filter output.");
+        blog(LOG_ERROR, "[blur] Could not initialize the mask. Muting filter output.");
     if (!supported(obs_get_audio()))
-        blog(LOG_WARNING, "[Keyveil] Filter mutes the mic unless OBS audio is set to 48 kHz.");
+        blog(LOG_WARNING, "[blur] Filter mutes the mic unless OBS audio is set to 48 kHz.");
     return f;
 }
 

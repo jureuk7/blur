@@ -103,6 +103,22 @@
       rise(find(".demofoot"), 5.5, 10);
       return;
     }
+    if (root.id === "results") {
+      rise(find(".results-intro"), 0, 2.5, 10);
+      rise(find(".scores > div:first-child"), 0.65, 3, 9);
+      rise(find(".scores > div:last-child"), 2.6, 5, 9);
+      rise(find("details"), 3, 5.6, 6);
+      const dots = root.querySelectorAll(".results-wave use");
+      dots.forEach((column, i) => {
+        const start = 1.35 + (3.8 * i) / (dots.length - 1);
+        cue(column, start, start + 1.9, [
+          { opacity: 0, transform: "scale(.5) translateY(8px)" },
+          { transform: "scale(1.05)", offset: 0.72 },
+          { transform: "none" },
+        ]);
+      });
+      return;
+    }
     if (root.id === "faq" || root.matches(".final")) {
       each("h2,details,.builds>a,.download-note,.security-link", (el, i) =>
         rise(el, i * 1.25, i * 1.25 + 5),
@@ -220,11 +236,7 @@
       );
     }
   }
-  function reset(root) {
-    scenes.get(root)?.forEach((a) => a.cancel());
-    root.classList.remove("in-view");
-    scenes.delete(root);
-  }
+  // Entrances run once per page load. Only pause ambient motion off screen.
   const observer = new IntersectionObserver(
     (entries) => {
       for (const {
@@ -233,26 +245,30 @@
         intersectionRatio,
         boundingClientRect: r,
       } of entries) {
-        if (!isIntersecting) {
-          reset(target);
+        target.classList.toggle("offscreen", !isIntersecting);
+        if (!isIntersecting || scenes.has(target)) continue;
+        if (intersectionRatio < 0.13 && !(r.top < 0 && r.bottom > innerHeight))
           continue;
-        }
-        if (intersectionRatio >= 0.13 || (r.top < 0 && r.bottom > innerHeight))
+        if (reduced.matches || target.contains(document.activeElement)) {
+          scenes.set(target, []);
+        } else {
           play(target);
+        }
       }
     },
     { threshold: [0, 0.13] },
   );
+  function finish(root) {
+    scenes.get(root)?.forEach((animation) => animation.finish());
+    scenes.set(root, []);
+  }
   document
-    .querySelectorAll(".hero,#demo,.story,#security,#faq,.final")
+    .querySelectorAll(".hero,#demo,.story,#results,#security,#faq,.final")
     .forEach((root) => {
       observer.observe(root);
-      // Keep focused controls visible even when reached by keyboard mid-transition.
-      root.addEventListener("focusin", () =>
-        scenes.get(root)?.forEach((a) => a.finish()),
-      );
+      root.addEventListener("focusin", () => finish(root));
     });
-  reduced.addEventListener("change", () =>
-    scenes.forEach((_, root) => reset(root)),
-  );
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) scenes.forEach((_, root) => finish(root));
+  });
 })();

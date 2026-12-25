@@ -6,9 +6,9 @@ sdk="${OBS_SDK:-../../obs-sdk}"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 export CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS="--remap-path-prefix=$HOME=/build"
 cargo build --locked --release --target aarch64-apple-darwin --target-dir target
-bundle=dist/replayguard-mask.plugin
+bundle=dist/blur.plugin
 contents="$bundle/Contents"
-bin="$contents/MacOS/replayguard-mask"
+bin="$contents/MacOS/blur"
 mkdir -p "$contents/MacOS" "$contents/Resources/locale" build
 cp Info.plist "$contents/"
 cp data/locale/*.ini "$contents/Resources/locale/"

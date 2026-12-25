@@ -46,6 +46,47 @@ pub fn fuse(orig: &Hop, dry: &mut Hop, df: Option<&Hop>, mix: &mut f32) {
     }
     *mix = next;
 }
+/// Pass the classifier results through the same queue as their mic hop.
+#[derive(Clone, Copy, Default)]
+pub struct Scores {
+    pub(super) keyboard: f32,
+    pub(super) voice: f32,
+    pub(super) unvoiced: f32,
+    pub(super) texture_mix: f32,
+    pub(super) base_playing: bool,
+}
+
+impl super::Processor {
+    /// Read before the last sample advances the overlap-add window.
+    #[inline]
+    pub fn ready_scores(&self) -> Scores {
+        Scores {
+            texture_mix: self.mix,
+            base_playing: (self.hold > 0 && self.speech_linger == 0)
+                || (self.bed_hold > 0 && self.mix > 0.5),
+            ..self.scores
+        }
+    }
+
+    /// Shared final stage for file rendering and the OBS worker.
+    pub fn finish_hop(
+        &mut self,
+        original: &Hop,
+        dry: &mut Hop,
+        df: Option<&Hop>,
+        mix: &mut f32,
+        scores: Scores,
+        bed: &mut Hop,
+    ) {
+        fuse(original, dry, df, mix);
+        if self.model.is_none() {
+            self.burst.process(original, dry, df, scores, bed);
+        }
+        // Personal profiles supply their own texture, but their retained mic
+        // needs the same cleanup. Run after detection, never on the tap layer.
+        self.impact.apply(original, dry, df, scores);
+    }
+}
 pub struct Processor {
     kv: super::Processor,
     overlap: super::overlap::Overlap,
@@ -104,6 +145,7 @@ impl Processor {
             self.ready[i],
         );
         let x = if x.is_finite() { x.clamp(-4., 4.) } else { 0. };
+        let scores = self.kv.ready_scores();
         let (wet, dry) = self.kv.process_split(x);
         self.input[i] = x;
         self.dry[i] = dry;
@@ -111,7 +153,14 @@ impl Processor {
         self.at += 1;
         if self.at == H {
             self.at = 0;
-            fuse(&self.orig, &mut self.dry, self.df.as_ref(), &mut self.mix);
+            self.kv.finish_hop(
+                &self.orig,
+                &mut self.dry,
+                self.df.as_ref(),
+                &mut self.mix,
+                scores,
+                &mut self.bed,
+            );
             if self.kv.uses_sampled_taps() {
                 self.overlap.apply(&self.dry, &mut self.bed);
             }

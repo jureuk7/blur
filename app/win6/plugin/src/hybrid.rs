@@ -1,6 +1,6 @@
 //! Experimental 48 kHz bridge. Two hops in the base path plus one for
 //! asynchronous inference. Workers never publish results across resets.
-use keyboard_mask::hybrid::{fuse, infer, model, Hop, H};
+use keyboard_mask::hybrid::{infer, model, Hop, Scores, H};
 use rtrb::{Consumer, Producer, RingBuffer};
 use std::{
     sync::{
@@ -78,7 +78,7 @@ pub struct Hybrid {
     worker: Option<Worker>,
     // Buffer two extra hops for hosts that batch more than 480 samples.
     extra: usize,
-    fifo: [([f32; H], [f32; H], [f32; H]); 2],
+    fifo: [(Hop, Hop, Hop, Scores); 2],
     warm: usize,
     input: Hop,
     orig: Hop,
@@ -98,7 +98,7 @@ impl Hybrid {
             kv: keyboard_mask::Processor::with_active_profile(true),
             worker: Some(Worker::new()),
             extra: 0,
-            fifo: [([0.; H], [0.; H], [0.; H]); 2],
+            fifo: [([0.; H], [0.; H], [0.; H], Scores::default()); 2],
             warm: 0,
             input: [0.; H],
             orig: [0.; H],
@@ -137,7 +137,8 @@ impl Hybrid {
         self.at = 0;
         self.id += 10;
         self.warm = 0;
-        self.fifo.fill(([0.; H], [0.; H], [0.; H]));
+        self.fifo
+            .fill(([0.; H], [0.; H], [0.; H], Scores::default()));
         self.mix = 0.;
         self.out.fill(0.);
         self.orig.fill(0.);
@@ -148,20 +149,21 @@ impl Hybrid {
         let y = self.out[i];
         let x = if x.is_finite() { x.clamp(-4., 4.) } else { 0. };
         self.input[i] = x;
+        let scores = self.kv.ready_scores();
         let (wet, dry) = self.kv.process_split(x);
         self.dry[i] = dry;
         self.bed[i] = wet - dry;
         self.at += 1;
         if self.at == H {
             self.at = 0;
-            self.hop();
+            self.hop(scores);
         }
         y
     }
-    fn hop(&mut self) {
+    fn hop(&mut self, scores: Scores) {
         let mut df = None;
-        let current = (self.orig, self.dry, self.bed);
-        let (orig, mut dry, mut bed) = if self.extra != 0 {
+        let current = (self.orig, self.dry, self.bed, scores);
+        let (orig, mut dry, mut bed, scores) = if self.extra != 0 {
             let idx = self.id as usize % self.extra;
             std::mem::replace(&mut self.fifo[idx], current)
         } else {
@@ -184,7 +186,14 @@ impl Hybrid {
         }
         self.id += 1;
         self.warm += 1;
-        fuse(&orig, &mut dry, df.as_ref(), &mut self.mix);
+        self.kv.finish_hop(
+            &orig,
+            &mut dry,
+            df.as_ref(),
+            &mut self.mix,
+            scores,
+            &mut bed,
+        );
         if self.kv.uses_sampled_taps() {
             self.overlap.apply(&dry, &mut bed);
         }

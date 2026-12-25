@@ -85,7 +85,8 @@ async function initPlayer() {
     rail.addEventListener(type, () => hoverTime.classList.remove("show"));
   let morph,
     tones = [],
-    railShown = false;
+    railShown = false,
+    hasEntered = false;
   function analyze(animate = false) {
     const w = rail.clientWidth,
       h = rail.clientHeight,
@@ -217,7 +218,10 @@ async function initPlayer() {
     if (railShown) return;
     railShown = true;
     wakeWave();
-    analyze(playing || at > 0 ? false : "enter");
+    if (!hasEntered) {
+      hasEntered = true;
+      analyze(playing || at > 0 ? false : "enter");
+    }
   }).observe(rail);
   motion.addEventListener("change", () => {
     idleAmount = 0;

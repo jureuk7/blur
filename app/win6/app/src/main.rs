@@ -20,6 +20,7 @@ mod media_tools;
 mod personal;
 mod screen;
 mod setup;
+mod updates;
 mod waveform;
 type Answer<T> = Result<T, String>;
 
@@ -66,6 +67,7 @@ impl TrackReview {
 #[derive(Default)]
 struct Session {
     selected: Mutex<Option<Selection>>,
+    last_export: Mutex<Option<history::SavedOutput>>,
     comparing: Mutex<()>,
     review: Mutex<Option<TrackReview>>,
     scan: Mutex<Option<(u32, Arc<AtomicBool>)>>,
@@ -120,7 +122,7 @@ fn binaries() -> Answer<(PathBuf, PathBuf)> {
         // Media tools stay in the adjacent managed directory across upgrades.
         let root = root_dir()?;
         let base = root.parent()
-            .filter(|p| p.ends_with("Keyveil") && (root.ends_with("app") || root.ends_with("pending")))
+            .filter(|p| (p.ends_with("blur") || p.ends_with("Keyveil")) && (root.ends_with("app") || root.ends_with("pending")))
             .unwrap_or(&root);
         let d = base.join("tools");
         let paths = (d.join("ffmpeg.exe"), d.join("ffprobe.exe"));
@@ -486,6 +488,9 @@ async fn render_file(
                 let _ = window.emit("progress", v);
             },
         )?;
+        if let Ok(mut slot) = s.last_export.lock() {
+            *slot = history::SavedOutput::new(&output).ok();
+        }
         if let Err(message) = history::record(
             &app,
             source,
@@ -518,6 +523,7 @@ fn main() {
         std::process::exit(check::run());
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(capture::Recorder::default())
         .manage(personal::Calibration::default())
         .manage(layout::Layout::default())
@@ -562,6 +568,10 @@ fn main() {
             history::history_remove,
             history::history_clear,
             history::history_reveal,
+            history::history_open,
+            history::open_export,
+            updates::check_update,
+            updates::install_update,
             cancel
         ])
         .on_window_event(|window, event| {

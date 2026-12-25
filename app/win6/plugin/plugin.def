@@ -1,4 +1,4 @@
-LIBRARY replayguard-mask.dll
+LIBRARY blur.dll
 EXPORTS
     obs_module_load
     obs_module_ver

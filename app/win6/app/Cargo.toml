@@ -1,15 +1,17 @@
 [package]
 name = "replayguard-desktop"
-version = "0.6.20"
+version = "0.6.23"
 edition = "2021"
 license = "GPL-2.0-or-later"
 
 [[bin]]
-name="Keyveil"
+name="blur"
 path="src/main.rs"
 
 [dependencies]
 tauri = { version="2", features=["custom-protocol"] }
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls", "zip"] }
+tauri-plugin-opener = "2.7.3"
 rfd = "0.18"
 tempfile = "3"
 rg-media = { path="../media" }
@@ -29,3 +31,6 @@ tauri-build = "2"
 [profile.release]
 strip = "none"
 opt-level = 2
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

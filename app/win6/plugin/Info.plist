@@ -3,14 +3,14 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleExecutable</key><string>replayguard-mask</string>
-  <key>CFBundleDisplayName</key><string>Keyveil</string>
-  <key>CFBundleName</key><string>replayguard-mask</string>
+  <key>CFBundleExecutable</key><string>blur</string>
+  <key>CFBundleDisplayName</key><string>blur</string>
+  <key>CFBundleName</key><string>blur</string>
   <key>CFBundleIdentifier</key><string>local.replayguard.obs.mask</string>
   <key>CFBundlePackageType</key><string>BNDL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleVersion</key><string>617</string>
-  <key>CFBundleShortVersionString</key><string>0.6.17</string>
+  <key>CFBundleVersion</key><string>623</string>
+  <key>CFBundleShortVersionString</key><string>0.6.23</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
 </dict>

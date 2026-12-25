@@ -49,14 +49,15 @@ export default function Home() {
           <section className="story wrap">
             <div className="story-copy">
               <h2>
-                <span>로그인 화면을 가려도</span>{" "}
-                <span>소리는 마이크에 담겨요</span>
+                <span>화면을 가려도</span> <span>키보드 소리는 들려요</span>
               </h2>
               <p>
-                <span>AI가 키보드 소리로 입력 내용을 짐작할 수 있어요.</span>{" "}
                 <span>
-                  blur는 타건음을 찾아 재조합해 어떤 키를 눌렀는지 알아내기
-                  어렵게 해요.
+                  AI는 타건음을 듣고 어떤 키를 눌렀는지 짐작할 수 있어요.
+                </span>{" "}
+                <span>
+                  blur는 키보드 소리를 짧게 잘라 섞어서 키마다 다른 소리의
+                  특징을 가려줘요.
                 </span>
               </p>
             </div>
@@ -83,6 +84,7 @@ export default function Home() {
               ></svg>
             </div>
           </section>
+          <Results />
           <div id="features">
             <section className="story wrap" id="live">
               <div className="studio" aria-hidden="true">
@@ -118,13 +120,13 @@ export default function Home() {
                 <span className="section-name">생방송</span>
                 <h2>
                   <span>방송 중에도 타건음을</span>{" "}
-                  <span>실시간으로 흐려요</span>
+                  <span>실시간으로 가려줘요</span>
                 </h2>
                 <p>
-                  <span>타자를 칠 때마다 마이크를 끄면 말소리도 끊겨요.</span>{" "}
+                  <span>OBS에서 마이크에 blur 필터를 켜 두세요.</span>{" "}
                   <span>
-                    OBS에서 blur 필터를 켜 두면 Rust 엔진이 마이크 소리를 0.01초
-                    단위로 처리해요.
+                    Rust로 만든 필터가 0.01초씩 소리를 처리해서 타자를 칠 때마다
+                    마이크를 끄지 않아도 돼요.
                   </span>
                 </p>
               </div>
@@ -133,16 +135,13 @@ export default function Home() {
               <div className="story-copy">
                 <span className="section-name">녹화 파일</span>
                 <h2>
-                  <span>녹화해 둔 영상도</span>{" "}
-                  <span>마이크 트랙만 바꿔요</span>
+                  <span>녹화한 영상에선</span> <span>마이크 소리만 바꿔요</span>
                 </h2>
                 <p>
+                  <span>키보드를 친 부분을 일일이 찾을 필요 없어요.</span>{" "}
                   <span>
-                    긴 영상에서 키보드를 친 순간을 일일이 찾기는 어려워요.
-                  </span>{" "}
-                  <span>
-                    마이크 트랙만 고르면 blur가 타건음을 찾아 바꾸고, 따로
-                    녹음한 게임 소리와 음악은 그대로 둬요.
+                    마이크 트랙을 고르면 blur가 알아서 타건음을 바꿔줘요. 따로
+                    녹음한 게임 소리나 음악은 그대로 쓸 수 있어요.
                   </span>
                 </p>
               </div>
@@ -194,13 +193,14 @@ export default function Home() {
               <div className="story-copy">
                 <span className="section-name">개인 모델</span>
                 <h2>
-                  <span>내 키보드에 맞춰</span> <span>직접 만들어요</span>
+                  <span>내 키보드와 마이크에</span>{" "}
+                  <span>딱 맞게 설정해요</span>
                 </h2>
                 <p>
                   <span>같은 키보드도 마이크 위치에 따라 다르게 들려요.</span>{" "}
                   <span>
-                    평소 쓰는 마이크로 목소리와 키보드 소리를 따로 녹음하면 내
-                    환경에 맞는 모델을 만들 수 있어요.
+                    방송할 때처럼 앉아서 목소리와 타건음을 차례로 녹음해 보세요.
+                    내 방송 환경에 맞는 모델을 만들 수 있어요.
                   </span>
                 </p>
               </div>
@@ -212,18 +212,18 @@ export default function Home() {
               <h2>자주 묻는 질문</h2>
               <div>
                 <details>
-                  <summary>음성이나 녹화 파일이 외부로 전송되나요?</summary>
+                  <summary>녹화 파일을 서버에 올려야 하나요?</summary>
                   <p>
-                    blur가 다루는 음성과 파일은 외부 전송 없이 내 컴퓨터
-                    안에서만 처리해요. OBS 송출은 별도예요.
+                    아니요. blur는 내 컴퓨터에서 바로 소리를 바꿔요. 방송을 켜면
+                    OBS가 평소처럼 방송 플랫폼으로 영상과 소리를 보내요.
                   </p>
                 </details>
                 <details>
-                  <summary>입력 내용을 완전히 차단할 수 있나요?</summary>
+                  <summary>blur를 켜면 비밀번호를 입력해도 괜찮나요?</summary>
                   <p>
-                    완전한 차단이나 음질 무손상을 보장하지는 않아요. 타건음을
-                    감지해 재조합함으로써 소리만으로 입력을 추측하기 어렵게 돕는
-                    보조 도구로 활용해 주세요.
+                    키보드와 마이크에 따라 원래 소리가 일부 남을 수 있어요.
+                    비밀번호를 입력할 때는 화면을 가리고 마이크도 잠시 꺼
+                    주세요.
                   </p>
                 </details>
                 <details>
@@ -231,9 +231,8 @@ export default function Home() {
                     게임 소리나 음악이 함께 들어간 트랙에도 쓸 수 있나요?
                   </summary>
                   <p>
-                    마이크 트랙만 따로 분리해 적용하는 것을 권장해요. 게임
-                    소리나 배경음악이 섞여 있으면 타건음 감지 정확도가
-                    낮아지거나 소리가 부자연스러워질 수 있어요.
+                    쓸 수는 있지만 게임 소리나 음악까지 함께 바뀔 수 있어요.
+                    가능하면 마이크만 따로 녹음한 트랙을 골라 주세요.
                   </p>
                 </details>
                 <details>
@@ -241,16 +240,16 @@ export default function Home() {
                     Windows에 설치할 때 왜 추가 다운로드가 필요한가요?
                   </summary>
                   <p>
-                    앱 화면을 띄우거나 파일을 편집하는 데 필요한 프로그램이
-                    없으면 설치 중에 함께 내려받을 수 있어요.
+                    앱 화면을 띄우는 WebView2나 영상 편집에 쓰는 도구가 없으면
+                    설치할 때 함께 받아요.
                   </p>
                 </details>
                 <details>
                   <summary>OBS에는 어떻게 설치하나요?</summary>
                   <p>
-                    blur 앱에서 플러그인을 설치한 뒤 OBS를 다시 실행해 주세요.
-                    오디오 설정을 48 kHz로 맞추고 마이크의 필터 목록에서 설치한
-                    플러그인을 선택하세요.
+                    OBS를 닫고 blur에서 OBS 플러그인을 설치하세요. OBS를 다시
+                    열어 오디오 샘플 레이트를 48 kHz로 맞춘 뒤, 오디오 믹서에서
+                    마이크 필터에 blur를 추가해 주세요.
                   </p>
                 </details>
               </div>
@@ -261,7 +260,7 @@ export default function Home() {
             <h2>내 컴퓨터에 맞는 버전 받기</h2>
             <Builds />
             <a className="security-link" href="#security">
-              로컬 처리와 보안
+              개인정보 보호
             </a>
           </section>
         </main>
@@ -284,7 +283,8 @@ export default function Home() {
             <div>
               <h3>안내</h3>
               <a href="#demo">직접 들어보기</a>
-              <a href="#security">로컬 처리와 보안</a>
+              <a href="#results">테스트 결과</a>
+              <a href="#security">개인정보 보호</a>
               <a href="#faq">자주 묻는 질문</a>
             </div>
             <div>
@@ -385,9 +385,9 @@ function Hero() {
         </span>
       </h1>
       <p>
-        blur가 키보드 소리를 바꿔 입력 내용을 짐작하기 어렵게 해 줘요.
+        마이크를 켜 둔 채로 편하게 타이핑하세요.
         <br />
-        OBS 생방송과 녹화 파일 모두에서 쓸 수 있어요.
+        blur가 생방송과 녹화 영상 속 키보드 소리를 바꿔줘요.
       </p>
       <div className="actions">
         <SplitDownload />
@@ -429,7 +429,7 @@ function Demo() {
               노트북 키보드와 말소리
             </div>
             <div id="scene2" role="option" aria-selected="false">
-              타건음 단독
+              키보드 소리만
             </div>
           </div>
         </div>
@@ -481,7 +481,7 @@ function Demo() {
           <svg className="headphones" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2z" />
           </svg>
-          재생 중 원본과 blur 적용을 비교해 보세요.
+          재생 중에 원본과 바꾼 소리를 번갈아 들어보세요.
         </p>
         <div className="volume">
           <button id="sound" data-mute="음소거" data-unmute="음소거 해제">
@@ -509,6 +509,116 @@ function Demo() {
     </section>
   );
 }
+
+// The wave illustrates the change. Only the two endpoints are measurements.
+function ResultWave() {
+  const peaks = [
+    2, 2, 3, 4, 6, 8, 9, 8, 6, 5, 6, 5, 3, 2, 3, 5, 7, 7, 6, 4, 3, 3, 4, 4, 3,
+    2, 1, 1, 2, 2, 3, 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1,
+  ];
+  return (
+    <svg className="results-wave" viewBox="0 0 440 204" aria-hidden="true">
+      <defs>
+        {Array.from(new Set(peaks), (height) => (
+          <g key={height} id={`wave-dots-${height}`}>
+            {Array.from({ length: height * 2 + 1 }, (_, i) => {
+              const y = i - height;
+              const edge = (y / (height + 1)) ** 2;
+              return (
+                <circle
+                  key={i}
+                  cy={9 * y}
+                  r={(2.8 - 1.9 * edge).toFixed(2)}
+                  opacity={(1 - 0.5 * edge).toFixed(2)}
+                />
+              );
+            })}
+          </g>
+        ))}
+      </defs>
+      {peaks.map((height, i) => {
+        const t = i / (peaks.length - 1);
+        const y = 102 + Math.round((18 - 12 * t) * Math.sin(10.7 * t + 0.19));
+        const tilt = Math.round(10 * Math.sin(5 * t));
+        return (
+          <g
+            key={i}
+            transform={`translate(${4 + i * 9} ${y}) skewX(${tilt})`}
+            style={{ animationDelay: `${(i - peaks.length) * 54}ms` }}
+          >
+            <use
+              href={`#wave-dots-${height}`}
+              fill={`color-mix(in srgb, currentColor, var(--violet) ${Math.min(100, i * 3)}%)`}
+              opacity={Math.min(1, (i + 1) / 8, (peaks.length - i) / 8)}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Results() {
+  const total = 115;
+  const scores = [
+    { label: "원본", hits: 85 },
+    { label: "blur 적용", hits: 15 },
+  ];
+  return (
+    <section id="results" aria-labelledby="results-title">
+      <div className="wrap results-content">
+        <div className="results-intro">
+          <h2 id="results-title">AI는 몇 번이나 맞혔을까요?</h2>
+          <p>타건음만 듣고 어떤 키를 눌렀는지 맞히는 실험이에요.</p>
+        </div>
+        <div className="comparison">
+          <dl className="scores">
+            {scores.map(({ label, hits }, i) => (
+              <div key={label}>
+                <dt>
+                  {i === 0 ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#audio-lines" />
+                    </svg>
+                  ) : (
+                    <img src="/mark.svg" alt="" width="22" height="22" />
+                  )}
+                  {label}
+                </dt>
+                <dd>
+                  <strong>
+                    {((hits / total) * 100).toFixed(1)}
+                    <small>%</small>
+                  </strong>
+                  <span>
+                    {total}번 중 {hits}번
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <ResultWave />
+        </div>
+        <details>
+          <summary>
+            <span>F87 Pro 키보드 한 대로 진행한 내부 테스트예요.</span>
+            <b>측정 방법</b>
+          </summary>
+          <p>
+            같은 녹음의 원본과 blur 0.6.22 개인 모델을 적용한 소리로 AI를 따로
+            학습시켰어요. 키를 누를 때마다 AI가 첫 번째로 고른 답이 실제로 누른
+            키와 같은지 확인했어요. 공백은 포함하고 숫자와 영문은 뺐어요.
+          </p>
+          <p>
+            비밀번호나 문장 전체를 맞히는 실험과는 달라요. 키보드와 마이크, 녹음
+            환경에 따라 결과가 달라질 수 있어요.
+          </p>
+        </details>
+      </div>
+    </section>
+  );
+}
+
 function Security() {
   return (
     <section id="security">
@@ -517,13 +627,14 @@ function Security() {
           <div className="story-copy">
             <span className="section-name">보안</span>
             <h2>
-              <span>음성과 파일은</span> <span>내 컴퓨터에서 처리해요</span>
+              <span>목소리와 녹화 파일은</span>{" "}
+              <span>내 컴퓨터에서 처리해요</span>
             </h2>
             <p>
-              <span>미공개 영상을 외부에 올리기 부담스러우신가요?</span>{" "}
+              <span>원본 영상도, 목소리도 서버에 올리지 않아요.</span>{" "}
               <span>
-                blur는 음성과 파일을 서버로 보내지 않아요. 개인 모델도 앱에서
-                언제든 지울 수 있어요.
+                직접 만든 개인 모델은 내 컴퓨터에만 저장하고, 원할 때 앱에서
+                지울 수 있어요.
               </span>
             </p>
           </div>
@@ -592,7 +703,8 @@ function Credits() {
           </div>
         </dl>
         <p>
-          말소리 예시에만 한국어 음성을 섞었고, 타건음은 실제 blur로 처리했어요.
+          공개된 키보드 녹음에 blur를 적용했어요. 말소리가 있는 예시에는 한국어
+          음성을 함께 넣었어요.
         </p>
       </div>
     </dialog>

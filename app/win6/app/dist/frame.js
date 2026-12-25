@@ -2,12 +2,12 @@
 
 // Tauri 2.13 walks the event path. Include nested title/toolbar whitespace,
 // while native interactive elements still stop the walk.
-class KeyveilAppBar extends HTMLElement {
+class BlurAppBar extends HTMLElement {
   connectedCallback() {
     this.setAttribute('data-tauri-drag-region', 'deep');
   }
 }
-customElements.define('rg-app-bar', KeyveilAppBar);
+customElements.define('rg-app-bar', BlurAppBar);
 
 // Keep the dialog in the native top layer until its backdrop has faded too.
 // Reading the initial style lets WebKit animate the very first frame.
@@ -41,7 +41,7 @@ document.addEventListener('keydown', event => {
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
-    dismissDialog(dialog);
+    if (dialog.getAttribute('aria-busy') !== 'true') dismissDialog(dialog);
   });
 }
 

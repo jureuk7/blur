@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const {pick, options, filename, fileinfo, pickLabel, mic, texture, suppress, soundHint,
+  const {savedActions, openSaved, revealSaved, pick, options, filename, fileinfo, pickLabel, mic, texture, suppress, soundHint,
     videoFormat, audioFormat, format, save, cancel, normal, feedback, message, detail, bar,
     guide, help, closeHelp, appearanceModes, editorPanel, settings:settingsButton,
     micInfo, signal, compareOpen, videoOpen, editorFooter, editorActions} = Object.fromEntries(
@@ -169,11 +169,11 @@
     cancel.textContent = task === 'stopping' ? '취소 중…' : '저장 취소';
     bar.hidden = !save.hidden;
     normal.textContent = !source || mic.value === '' ? ''
-      : source.tracks.length===1 && source.tracks[0].channels>1 ? '게임 소리도 함께 녹음했다면 좌우 구분 없이 모노로 저장돼요.'
+      : source.tracks.length===1 && source.tracks[0].channels>1 ? '한 트랙에 함께 녹음한 게임 소리도 모노로 저장돼요.'
       : source.tracks.length===1 && source.video ? '같이 녹음한 게임 소리도 달라질 수 있어요.'
       : tracks.needsReview() ? '함께 저장할 게임 소리나 음악을 확인해 주세요.'
       : source.tracks.length>1 && !tracks.selected().length ? '마이크만 저장해요. 다른 트랙의 게임 소리나 음악은 빠져요.'
-      : tracks.keepSeparate() ? '편집용 파일에 선택한 배경음의 원본이 남아요.'
+      : tracks.keepSeparate() ? '선택한 배경음은 편집용 트랙에도 원래 소리 그대로 남아요.'
       : '원래 키보드 소리가 일부 남을 수 있어요.';
     if(source){
       const label='전체 구간 저장'+(source.duration>0?' · '+duration(source.duration):'');
@@ -187,6 +187,7 @@
     editorFooter.hidden = !source && (!kind || opening);
     pick.setAttribute('aria-busy',String(task==='opening' && kind==='working'));
     if(!source)filename.textContent=opening ? heading : empty[0];
+    savedActions.hidden = kind !== 'success';
     feedback.className = kind;
     message.textContent = heading;
     detail.removeAttribute('title');
@@ -283,7 +284,7 @@
     try {
       const path = await tauri.core.invoke('render_file', params);
       if (path) {
-        show('success','저장했어요.',visibleName(path.split(/[\\/]/).pop()));
+        show('success','파일을 저장했어요.',visibleName(path.split(/[\\/]/).pop()));
         detail.title=path;
         if (historyWarning) detail.textContent = historyWarning;
         await historyPanel.refresh(visibleName(path.split(/[\\/]/).pop()));
@@ -334,6 +335,23 @@
     show();
     controls();
   });
+  for (const button of [openSaved, revealSaved]) {
+    button.addEventListener('click', async () => {
+      if (savedActions.hidden) return;
+      const output = detail.title;
+      button.disabled = true;
+      try {
+        await tauri.core.invoke('open_export', {folder: button === revealSaved});
+      } catch (error) {
+        if (!savedActions.hidden && detail.title === output) {
+          detail.hidden = false;
+          detail.textContent = String(error?.message || error);
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
   save.addEventListener('click', renderFile);
   cancel.addEventListener('click', cancelRender);
   window.addEventListener('dragover', e => e.preventDefault());
@@ -363,6 +381,7 @@
     document.querySelectorAll('button.over').forEach(button=>button.classList.remove('over'));
     if(!source && task==='idle')filename.textContent=empty[0];
   }
+  createUpdates(tauri, () => task === 'idle' && !source && !workspace.hidden && !editorPanel.hidden);
   const listen = tauri.event.listen;
   Promise.all([
     listen('progress', onProgress),

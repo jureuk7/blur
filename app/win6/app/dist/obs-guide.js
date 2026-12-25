@@ -7,8 +7,8 @@ function createObsGuide(mac) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const steps=[
     'OBS를 열고 오디오 믹서에서 방송에 쓰는 마이크를 '+(mac?'보조 클릭(두 손가락 클릭)':'마우스 오른쪽 버튼으로 클릭')+'한 뒤 ‘필터’를 선택하세요.',
-    '왼쪽 아래 +를 눌러 ‘Keyveil · 타건음 변환’을 선택하세요. 이미 목록에 있다면 다시 추가할 필요 없어요.',
-    '이름은 그대로 두고 ‘확인’을 누르세요. OBS가 영어로 설정돼 있다면 ‘Keyveil · Keyboard texture’로 표시돼요.',
+    '왼쪽 아래 +를 눌러 ‘blur · 타건음 변환’을 선택하세요. 이미 목록에 있다면 다시 추가할 필요 없어요.',
+    '이름은 그대로 두고 ‘확인’을 누르세요. OBS가 영어로 설정돼 있다면 ‘blur · Keyboard texture’로 표시돼요.',
     '필터 왼쪽의 눈 아이콘이 켜져 있는지 확인하세요. OBS 설정 → 오디오에서 샘플 레이트를 48 kHz로 맞춰야 마이크 소리가 나요.'
   ];
   let index=0, timer=0;
